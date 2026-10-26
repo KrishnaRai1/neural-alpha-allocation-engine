@@ -1,0 +1,158 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+% ==============================================================================
+% PACKAGES AND SETUP
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=0.9in,bottom=0.9in,left=1.1in,right=0.9in]{geometry}
+\usepackage{setspace}
+\setstretch{1.08} % Elegant, dense, publication-grade academic spacing
+
+% Typography & Chapter Headings
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\LARGE\bfseries}{\chaptertitlename\ \thechapter}{7pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-14pt}{14pt}
+\titlespacing*{\section}{0pt}{9pt plus 2pt minus 1pt}{3.5pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt minus 1pt}{2.5pt plus 1pt minus 1pt}
+
+% Mathematics packages
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{mathtools}
+
+% Graphics and TikZ
+\usepackage{graphicx}
+\graphicspath{{../results/figures/}{../docs/}}
+\usepackage{newunicodechar}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,backgroundcolor=\color{gray!5},columns=fullflexible,showstringspaces=false}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc,fit,backgrounds,decorations.pathreplacing}
+
+% Tables and layout
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{colortbl}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+
+% Float Spacing (removes awkward whitespace around figures and tables)
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+
+% Color boxes (sample report style with rounded corners and subtle pastel tint)
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% Header and Footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\slshape Neural Alpha Allocation Engine}
+\fancyhead[R]{\small\slshape Chapter \thechapter}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Section formatting & numbering depth
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{1}
+
+% Hyperref and Citations
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black,urlcolor=blue!80!black]{hyperref}
+\usepackage{cite}
+
+% ==============================================================================
+% CUSTOM TCOLORBOX DEFINITIONS (MATCHING SAMPLE REPORT AESTHETICS)
+% ==============================================================================
+\newtcolorbox{theorembox}[1][]{
+    enhanced,
+    colback=blue!3!white,
+    colframe=blue!65!black,
+    arc=2.0mm,
+    boxrule=0.8pt,
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    title={#1},
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    boxsep=1pt,
+    breakable
+}
+
+\newtcolorbox{formulabox}[1][]{
+    enhanced,
+    colback=green!3!white,
+    colframe=green!50!black,
+    arc=2.0mm,
+    boxrule=0.8pt,
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    title={#1},
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    boxsep=1pt,
+    breakable
+}
+
+\newtcolorbox{insightbox}[1][]{
+    enhanced,
+    colback=orange!3!white,
+    colframe=orange!60!black,
+    arc=2.0mm,
+    boxrule=0.8pt,
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    title={#1},
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    boxsep=1pt,
+    breakable
+}
+
+\newtcolorbox{definitionbox}[1][]{
+    enhanced,
+    colback=gray!3!white,
+    colframe=gray!65!black,
+    arc=2.0mm,
+    boxrule=0.8pt,
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    title={#1},
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    boxsep=1pt,
+    breakable
+}
+
+% ==============================================================================
+% DOCUMENT BODY
+% ==============================================================================
+\begin{document}
+\pagestyle{plain}
+\include{frontmatter}
+\pagestyle{fancy}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\include{chap1_introduction}
+\include{chap2_literature}
+\include{chap3_theory}
+\include{chap4_data_models}
+\include{chap5_robust}
+\include{chap5b_example}
+\include{chap6_conviction}
+\include{chap7_robustness}
+\include{chap7b_gate}
+\include{chap8_terminal}
+\include{chap9_conclusion}
+\appendix
+\include{appendices}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliographystyle{apalike}
+\nocite{*}
+\bibliography{references}
+\end{document}

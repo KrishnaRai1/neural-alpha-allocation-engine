@@ -1,0 +1,58 @@
+\chapter{Theoretical Foundations}\label{ch:theory}
+\section{Forecasting Models}
+Let $r_t\in\mathbb{R}^{11}$ be the vector of simple daily returns. The input window and target are
+\begin{equation} X_t=[r_{t-21},\dots,r_{t-2}]\in\mathbb{R}^{20\times11},\qquad y_t=r_t. \end{equation}
+The window ends at $t-2$; nothing observed after the decision cutoff enters a forecast.
+
+\paragraph{Ridge.} $\hat y_t=W\,\mathrm{vec}(X_t)+c$ with penalty $\lambda\|W\|_F^2$, $\lambda=100$.
+\paragraph{LSTM.} With $x_s$ the $s$-th row of the window,
+\begin{align}
+f_s&=\sigma(W_f[h_{s-1},x_s]+b_f),\quad i_s=\sigma(W_i[h_{s-1},x_s]+b_i),\quad o_s=\sigma(W_o[h_{s-1},x_s]+b_o),\\
+c_s&=f_s\odot c_{s-1}+i_s\odot\tanh(W_c[h_{s-1},x_s]+b_c),\qquad h_s=o_s\odot\tanh(c_s),
+\end{align}
+with 24 hidden states; the final state is projected to 11 forecasts \cite{hochreiter1997}.
+\paragraph{Transformer.} One encoder layer with four heads and 24-dimensional embeddings plus positional encoding \cite{vaswani2017}:
+\begin{equation}\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,\quad Q=ZW_Q,\ K=ZW_K,\ V=ZW_V.\end{equation}
+\paragraph{Ensemble and reliability.}
+\begin{equation}\hat\mu_t=\mathrm{clip}\Big(252\cdot\tfrac13\big(\hat y^{R}_t+\hat y^{L}_t+\hat y^{T}_t\big),\,-0.3,\,0.3\Big),\qquad \rho_t=\max\Big(0,1-\frac{\mathrm{MSE}_{\mathrm{ens},t}}{\mathrm{MSE}_{\mathrm{zero},t}}\Big).\end{equation}
+
+\section{Risk and Uncertainty Inputs}
+\begin{equation}\hat\Sigma_t=252\,(0.7\,S_t+0.3\,\mathrm{diag}(S_t)),\qquad q_{i,t}=\sqrt{252}\;\mathrm{sd}\big(r_{i,s}-\hat\mu^{\mathrm{daily}}_{i,s}\big)_{s\in[t-252,\,t-2]}.\end{equation}
+Before sixty matured residuals exist, asset volatility replaces $q$. The reference is $b=0.9\,\mathrm{diag}(\hat\Sigma)^{-1/2}/\mathbf 1^\top\mathrm{diag}(\hat\Sigma)^{-1/2}$.
+
+\section{The Allocation Problem}
+\begin{formulabox}[Robust reference-relative allocation]
+\begin{equation}
+\min_{w}\ \frac{\gamma}{2}w^\top\hat\Sigma w+\frac{\tau}{2}\|w-b\|_2^2-\hat\mu^\top(w-b)+\kappa\sum_i q_i|w_i-b_i|+12c\sum_i|w_i-w_i^-|
+\end{equation}
+\begin{equation}\text{s.t.}\quad 0\le w_i\le0.20,\quad \mathbf1^\top w\le0.98,\quad Gw\le0.40,\quad w^\top\hat\Sigma w\le0.12^2.\end{equation}
+\end{formulabox}
+The objective is convex: a positive-definite quadratic, linear terms and $\ell_1$ norms. Introducing $u_i\ge\pm(w_i-b_i)$ and $v_i\ge\pm(w_i-w_i^-)$ gives a smooth problem in $3n=33$ variables with $4n+9=53$ inequality constraints, solved by SLSQP with analytic gradients and Jacobians. A failed solve, or any constraint violated by more than $10^{-7}$, raises an error.
+
+\section{The Robust Counterpart}
+\begin{definitionbox}[Proposition 1 (box-set worst case)]
+If $\mu\in\mathcal U=\{\hat\mu+\delta:|\delta_i|\le\kappa q_i\}$ and $a=w-b$, then
+\begin{equation}\min_{\mu\in\mathcal U}\mu^\top a=\hat\mu^\top a-\kappa\sum_i q_i|a_i|.\end{equation}
+\end{definitionbox}
+\emph{Proof.} The problem separates by asset; $\min_{|\delta_i|\le\kappa q_i}\delta_ia_i=-\kappa q_i|a_i|$, attained at $\delta_i=-\kappa q_i\,\mathrm{sign}(a_i)$. $\square$
+
+Maximizing the worst-case reward is therefore exactly the uncertainty term of the objective \cite{bental1998,goldfarb2003}. Larger $\kappa$ makes every active deviation more expensive and pulls the solution toward the reference.
+
+\section{The Alpha Hurdle}\label{sec:hurdle}
+\begin{definitionbox}[Proposition 2 (no-trade condition)]
+Let $g_i=\gamma(\hat\Sigma w)_i+\tau(w_i-b_i)-\hat\mu_i$ be the gradient of the smooth part. If $b_i=w_i^-$, then $w_i=b_i$ satisfies the first-order optimality condition for asset $i$ if and only if
+\begin{equation}|g_i|\le\kappa q_i+12c\equiv h_i.\end{equation}
+\end{definitionbox}
+\emph{Proof.} At $w_i=b_i=w_i^-$ both $\ell_1$ kinks coincide; the subdifferential of the nonsmooth part is $[-(\kappa q_i+12c),\,\kappa q_i+12c]$. Optimality requires $0\in g_i+\partial$, i.e.\ $|g_i|\le h_i$. $\square$
+
+The \emph{alpha hurdle} $h_i=12c+\kappa q_i$ is the smallest net marginal benefit that can move asset $i$. The \emph{conviction ratio} replaces $g_i$ by the cross-sectionally demeaned forecast,
+\begin{equation}CR_i=\frac{|\hat\mu_i-\bar{\hat\mu}|}{h_i}.\end{equation}
+Because CR ignores the risk and tracking contributions to $g_i$ and the case $b_i\neq w_i^-$, it is a heuristic. That is precisely why Chapter~\ref{ch:conviction} tests it empirically instead of assuming it.
+
+\section{Accounting and Performance Statistics}
+\begin{equation}r^n_t=w_t^\top R_t-c\,\|w_t-w_t^-\|_1\mathbb 1[\text{review}_t],\qquad w^-_{t+1}=\frac{w_t\odot(1+R_t)}{1+r^n_t}.\end{equation}
+Cash earns zero; the 2\% budget reserve funds fees, and the code asserts $\mathbf1^\top w+\text{cost}\le1$.
+\begin{equation}\mathrm{CAGR}=\Big(\prod_t(1+r^n_t)\Big)^{252/T}-1,\quad \sigma=\sqrt{252}\,\mathrm{sd}(r^n),\quad \mathrm{SR}=\frac{252\,\overline{r^n}}{\sigma},\quad \mathrm{MDD}=\min_t\Big(\frac{N_t}{\max_{s\le t}N_s}-1\Big).\end{equation}
+
+\section{Block Bootstrap}
+For policies $A,B$ let $d_t=r^A_t-r^B_t$. Resample $\lceil T/B\rceil$ blocks of $B$ consecutive sessions, truncate to $T$ and record $252\,\bar d$; repeat 2,000 times and take the 2.5\% and 97.5\% quantiles \cite{kunsch1989}. $B=21$ for policy comparisons; $B=63$ for the conviction audit, whose 21-session forward windows overlap.

@@ -1,0 +1,106 @@
+{
+  "seed": 42,
+  "epochs": 12,
+  "assets": [
+    "AAPL",
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "JPM",
+    "JNJ",
+    "PG",
+    "XOM",
+    "CVX",
+    "WMT",
+    "IBM"
+  ],
+  "data_start": "2010-01-04",
+  "data_end": "2025-12-30",
+  "oos_start": "2014-01-02",
+  "oos_end": "2025-12-30",
+  "oos_days": 3017,
+  "cost_bps": 10,
+  "rebalance_days": 21,
+  "cap": 0.2,
+  "target_vol": 0.12,
+  "bootstrap_annual_mean_difference_ci": [
+    -0.11625415550792925,
+    -0.046366212861353465
+  ],
+  "manifest": [
+    {
+      "asset": "AAPL",
+      "sha256": "35b049dec0fd0fe0ab481e741d2f7765f724f5e68b2ec9ff79f078ae63e0f6bb",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\AAPL.csv"
+    },
+    {
+      "asset": "MSFT",
+      "sha256": "456427fcb1db64f6127deadad710132394f84f962f48c231bbc1719597d9f920",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\MSFT.csv"
+    },
+    {
+      "asset": "AMZN",
+      "sha256": "953fcd7acd236358a95d94a810458def0485d6ac0dd8a4186bca32fa7429252d",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\AMZN.csv"
+    },
+    {
+      "asset": "GOOGL",
+      "sha256": "c7364a376e5afc2a1da968863cba61577f62fc29296882d8bb2f550e6a5014e7",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\GOOGL.csv"
+    },
+    {
+      "asset": "JPM",
+      "sha256": "c1873b1205002771e378492a25f1bc4d87ba10d44fdb1f32c0064f986bd85bb1",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\JPM.csv"
+    },
+    {
+      "asset": "JNJ",
+      "sha256": "7902929559a98ee2e17aad039a6a8b5fef977be53d1c501b3635d4d88c37f891",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\JNJ.csv"
+    },
+    {
+      "asset": "PG",
+      "sha256": "ebe7f5fe01293e524fa01de49ac1b73811c86dcf307ea5d2ac6f43caf0249efb",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\PG.csv"
+    },
+    {
+      "asset": "XOM",
+      "sha256": "4f20131d5d8d5557031afd341f4a4a60fb488f036b2de708973e7d1d6eaf9a4d",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\XOM.csv"
+    },
+    {
+      "asset": "CVX",
+      "sha256": "4b0b424e96f9b1f3804ba4823eb48dee49f32c295feda58d8bf73f130ccc865d",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\CVX.csv"
+    },
+    {
+      "asset": "WMT",
+      "sha256": "89e27fc0c48abb53b816fc61013f6997c783d5870e3bcb19024dba0b3f79b741",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\WMT.csv"
+    },
+    {
+      "asset": "IBM",
+      "sha256": "c8fc6da8ccb777325099bfc155805f20022471f635b66e853c50a4e6d05805a4",
+      "rows": 4023,
+      "source": "C:\\Users\\krish\\neural-alpha-allocation-engine\\datasets\\market\\IBM.csv"
+    }
+  ],
+  "limitations": [
+    "Retrospective split, not a sealed or prospective holdout",
+    "Fixed surviving US large-cap universe introduces selection and survivorship bias",
+    "Adjusted-close proxy fills with one full session information lag; no executable open-price simulation",
+    "Cash earns zero; no taxes, market impact or FX",
+    "Rolling empirical 80% intervals have no conditional coverage guarantee",
+    "No timestamp-verified sentiment used; no claim of global methodological novelty"
+  ]
+}

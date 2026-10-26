@@ -1,0 +1,128 @@
+\begin{titlepage}
+\begin{center}
+    \vspace*{0.1cm}
+    {\Huge \bfseries Neural Alpha\\[0.25cm] Allocation Engine}\\[0.35cm]
+    {\Large \itshape Forecast Uncertainty, Conviction-Aware Rebalancing and Matched Portfolio Evidence}\\[0.7cm]
+    {\large Project-II Report submitted to}\\[0.15cm]
+    {\large \bfseries Indian Institute of Technology Kharagpur}\\[0.2cm]
+    {\large in partial fulfilment for the award of the degree of}\\[0.2cm]
+    {\large \bfseries Bachelor of Technology}\\[0.15cm]
+    {\large in}\\[0.15cm]
+    {\large \bfseries Chemical Engineering}\\[0.7cm]
+    {\large by}\\[0.2cm]
+    {\Large \bfseries Rai Krishna}\\[0.15cm]
+    {\large (\textbf{23CH3FP03})}\\[0.7cm]
+    {\large Under the supervision of}\\[0.2cm]
+    {\Large \bfseries Prof. Abhijeet Chandra}\\[0.1cm]
+    {\large Vinod Gupta School of Management}\\[0.7cm]
+    \includegraphics[width=2.7cm]{iitkgp_logo.png}\\[0.5cm]
+    {\large \bfseries Department of Chemical Engineering}\\[0.15cm]
+    {\large \bfseries Indian Institute of Technology Kharagpur}\\[0.15cm]
+    {\large Spring Semester, 2026--27}\\[0.15cm]
+    {\large April 2027}\\[0.5cm]
+    {\footnotesize \copyright~2027, Rai Krishna. All rights reserved.}
+\end{center}
+\end{titlepage}
+\pagenumbering{roman}
+\setcounter{page}{1}
+\newpage
+\thispagestyle{plain}
+\begin{center}\vspace*{0.8cm}{\Large \bfseries DECLARATION}\\[0.8cm]\end{center}
+\noindent I certify that
+\begin{enumerate}
+    \item[(a)] The work contained in this report has been done by me under the guidance of my supervisor.
+    \item[(b)] The work has not been submitted to any other Institute for any degree or diploma.
+    \item[(c)] I have conformed to the norms and guidelines given in the Ethical Code of Conduct of the Institute.
+    \item[(d)] Whenever I have used materials (data, theoretical analysis, figures, and text) from other sources, I have given due credit to them by citing them in the text of the thesis and giving their details in the references. Further, I have taken permission from the copyright owners of the sources, whenever necessary.
+\end{enumerate}
+\vspace{3.0cm}
+\noindent\begin{minipage}[t]{0.45\textwidth}Date: April 2027\\Place: Kharagpur\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}\raggedleft\textbf{Rai Krishna}\\Roll No: 23CH3FP03\\Department of Chemical Engineering\\Indian Institute of Technology Kharagpur\end{minipage}
+\newpage
+\thispagestyle{plain}
+\begin{center}
+{\large VINOD GUPTA SCHOOL OF MANAGEMENT}\\[0.15cm]
+{\large INDIAN INSTITUTE OF TECHNOLOGY KHARAGPUR}\\[0.15cm]
+{\large KHARAGPUR -- 721302, INDIA}\\[0.5cm]
+\includegraphics[width=2.4cm]{iitkgp_logo.png}\\[0.6cm]
+{\Large \bfseries \itshape CERTIFICATE}\\[0.6cm]
+\end{center}
+\noindent This is to certify that the project report entitled \textbf{``Neural Alpha Allocation Engine: Forecast Uncertainty, Conviction-Aware Rebalancing and Matched Portfolio Evidence''} submitted by \textbf{Rai Krishna} (Roll No. \textbf{23CH3FP03}) to Indian Institute of Technology Kharagpur towards partial fulfilment of requirements for the award of degree of \textbf{Bachelor of Technology in Chemical Engineering} is a record of bona fide work carried out under my supervision and guidance during Spring Semester, 2026--27.
+\vspace{3.0cm}
+
+\noindent\begin{minipage}[t]{0.45\textwidth}Date: April 2027\\Place: Kharagpur\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}\raggedleft\textbf{Prof. Abhijeet Chandra}\\Vinod Gupta School of Management\\Indian Institute of Technology Kharagpur\\Kharagpur -- 721302, India\end{minipage}
+\newpage
+\thispagestyle{plain}
+\begin{center}{\large\bfseries\itshape Abstract}\end{center}
+\noindent\textbf{Name of the student:} Rai Krishna \hfill \textbf{Roll No:} 23CH3FP03\\
+\textbf{Degree for which submitted:} Bachelor of Technology\\
+\textbf{Department:} Department of Chemical Engineering\\
+\textbf{Thesis title:} Neural Alpha Allocation Engine\\
+\textbf{Thesis supervisor:} Prof. Abhijeet Chandra (Vinod Gupta School of Management)\\
+\textbf{Month and year of thesis submission:} April 2027\\[-0.2cm]
+\noindent\rule{\textwidth}{0.4pt}
+
+A forecast can be statistically defensible and still be too weak to pay for the positions and trades it creates. This thesis builds and audits a causal forecast-to-decision engine for an eleven-stock US equity universe. A Ridge regression, a 24-state LSTM and a four-head Transformer are refitted annually on matured labels and evaluated on 3,017 out-of-sample sessions (2014--2025). Their ensemble feeds a reference-relative robust optimizer that charges explicitly for forecast uncertainty (a box uncertainty set) and for every change in holdings, subject to asset, sector, budget and estimated-volatility limits.
+
+Forecast skill is weak: the best directional accuracy is 51.8\% and no model beats a zero forecast in root-mean-square error by more than a rounding error. Uncertainty restraint is nevertheless effective as a trading-intensity control: raising the penalty from $\kappa=0$ to $\kappa=1$ cuts annual turnover from 9.32 to 5.81 times NAV ($-37.7\%$) and maximum drawdown from 20.60\% to 18.24\% at an almost unchanged CAGR. A matched risk-only optimizer earns 11.40\% against 10.57\% for the base robust policy, and a paired 21-session block bootstrap places the annual difference in [-3.54\%, 1.89\%]; incremental neural alpha is therefore not established.
+
+The novel element is an \emph{alpha hurdle} $h_i=12c+\kappa q_i$, derived from the optimizer's first-order condition, and a \emph{conviction ratio} measuring how far a forecast clears it. A conviction audit over 32,296 asset-date forecasts finds that higher-conviction forecasts were \emph{less} reliable (high-minus-low 21-session outcome -0.18\%, 95\% interval [-0.33\%, -0.03\%]). A conviction-gated policy that trades only forecasts clearing the hurdle earns 10.98\% net CAGR (Sharpe 0.90) with lower turnover, but its gain is not monotonic in the threshold and is offered as a hypothesis for forward testing. A six-workspace Streamlit terminal turns the engine into an analyst tool that exports a dated decision certificate for every proposal.
+
+\vspace{0.3cm}
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm,box/.style={draw=blue!60!black,fill=blue!5,rounded corners,align=center,font=\scriptsize,minimum height=1cm,text width=2.0cm}]
+\node[box](a){\textbf{Market Data}\\11 equities\\2010--2025};
+\node[box,right=of a](b){\textbf{Forecasts}\\Ridge · LSTM\\Transformer};
+\node[box,right=of b](c){\textbf{Robust Optimizer}\\uncertainty +\\cost penalties};
+\node[box,right=of c](d){\textbf{Alpha Hurdle}\\conviction audit\\gated policy};
+\node[box,right=of d](e){\textbf{Terminal}\\decision\\certificate};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);\draw[->,thick](c)--(d);\draw[->,thick](d)--(e);
+\end{tikzpicture}
+\end{center}
+\newpage
+\thispagestyle{plain}
+\begin{center}\vspace*{0.8cm}{\Large \bfseries ACKNOWLEDGEMENTS}\\[0.8cm]\end{center}
+I express my deepest gratitude to my supervisor, \textbf{Prof. Abhijeet Chandra}, Vinod Gupta School of Management, Indian Institute of Technology Kharagpur, for his guidance and encouragement throughout this second Bachelor's Thesis Project. His insistence on matched comparisons, honest reporting of negative results and first-principles derivation has shaped every chapter of this work.
+
+I thank the faculty and staff of the Department of Chemical Engineering and the Vinod Gupta School of Management for the academic environment and computational resources that made this research possible.
+
+I am thankful to my family and friends for their constant support during the long hours of modelling, optimization and validation.
+\vspace{3.0cm}
+
+\noindent\begin{minipage}[t]{0.45\textwidth}Date: April 2027\\Place: Kharagpur\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}\raggedleft\textbf{Rai Krishna}\\Roll No: 23CH3FP03\\Department of Chemical Engineering\\Indian Institute of Technology Kharagpur\end{minipage}
+\newpage
+\tableofcontents
+\listoffigures
+\listoftables
+\chapter*{Abbreviations}\addcontentsline{toc}{chapter}{Abbreviations}
+\begin{tabular}{ll}
+\textbf{CAGR} & Compound annual growth rate\\
+\textbf{CI} & Confidence interval\\
+\textbf{CR} & Conviction ratio\\
+\textbf{LSTM} & Long short-term memory network\\
+\textbf{MDD} & Maximum drawdown\\
+\textbf{MSE / RMSE} & (Root) mean squared error\\
+\textbf{NAV} & Net asset value\\
+\textbf{OOS} & Out of sample\\
+\textbf{SLSQP} & Sequential least-squares quadratic programming\\
+\textbf{SR} & Sharpe ratio (zero risk-free rate)\\
+\textbf{bp} & Basis point, 0.01\%\\
+\end{tabular}
+\chapter*{Symbols and Notation}\addcontentsline{toc}{chapter}{Symbols and Notation}
+\begin{tabular}{ll}
+$w,\ w^-$ & Proposed and current (drifted) risky weights, $n=11$\\
+$b$ & Reference portfolio: 90\% invested by inverse volatility\\
+$\hat\mu$ & Annualized ensemble forecast, clipped to $\pm30\%$\\
+$\hat\Sigma$ & Annualized covariance: 70\% sample + 30\% diagonal\\
+$q_i$ & Annualized residual dispersion (uncertainty radius) of asset $i$\\
+$\kappa$ & Uncertainty penalty coefficient (base 0.5)\\
+$\gamma,\ \tau$ & Risk aversion (3) and tracking weight (0.5)\\
+$c$ & One-way proportional cost (10 bp $=0.001$)\\
+$G$ & Sector aggregation matrix (7 sectors)\\
+$a=w-b$ & Active position\\
+$h_i$ & Alpha hurdle $12c+\kappa q_i$\\
+$CR_i$ & Conviction ratio $|\hat\mu_i-\bar{\hat\mu}|/h_i$\\
+$\rho_t$ & Forecast reliability versus a zero forecast\\
+\end{tabular}

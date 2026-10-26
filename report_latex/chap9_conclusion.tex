@@ -1,0 +1,27 @@
+\chapter{Limitations, Future Work and Conclusions}\label{ch:conclusion}
+\section{Limitations}
+\begin{table}[H]\centering\small\caption{Limitations and the experiment that would address each.}\label{tab:limits}
+\begin{tabularx}{\textwidth}{lXX}\toprule
+\textbf{Area} & \textbf{Limitation} & \textbf{Next experiment}\\\midrule
+Universe & Eleven surviving large caps chosen in hindsight & Point-in-time universe with delistings\\
+Design & Retrospective, fixed settings, one neural seed & Repeat seeds; sealed forward test\\
+Horizon & Daily-return models, monthly decisions & Train at the 21-session horizon\\
+Uncertainty & Heuristic radius, no coverage guarantee & Adaptive conformal uncertainty sets \cite{gibbs2021}\\
+Execution & Adjusted-close proxy fills, proportional costs & Liquidity, impact and capacity models\\\bottomrule
+\end{tabularx}\end{table}
+The principal limitation is that useful neural alpha is not established. The reliability score rarely supports a material tilt and the matched simple portfolio is nearly identical. This negative result should be preserved rather than hidden.
+
+Data limitations include surviving-universe selection, one country, revised adjusted prices and no executable quotes. Legacy news is excluded because an investable publication/ingestion timeline has not been established. FinBERT is not an active source of measured returns.
+
+Model limits include one seed, a fixed compact specification, daily targets, a heuristic allocator and empirical intervals without conditional guarantees. This does not establish model-class superiority or impossibility.
+
+Next experiments should be registered before new results: multiple seeds, a point-in-time universe, raw next-open fills, a static matched equity/cash baseline, timestamped sentiment and a frozen prospective paper portfolio.
+\section{Conclusions}
+\begin{enumerate}
+\item \textbf{Restraint works.} Uncertainty-aware optimization cuts turnover by 37.7\% ($\kappa$ 0$\to$1) and the worst drawdown by 2.4 percentage points at negligible CAGR cost; turnover falls monotonically across $\kappa\in[0,2]$.
+\item \textbf{Magnitude misleads.} Forecasts that clear their alpha hurdle were less reliable (high$-$low -0.18\%, CI [-0.33\%, -0.03\%]). Desks that scale positions by forecast size should be cautious.
+\item \textbf{Alpha unproven, tool useful.} The neural policy does not beat the zero-alpha control (CI [-3.54\%, 1.89\%]). The gated policy (10.98\%) is promising but non-monotone. The terminal makes every decision inspectable and reproducible.
+\end{enumerate}
+\begin{insightbox}[Concluding remark]
+The work of this project is not a claim of alpha. It is a disciplined decision engine, a new diagnostic for when a forecast is worth trading, and an honest decomposition showing which parts of a neural portfolio actually help.
+\end{insightbox}

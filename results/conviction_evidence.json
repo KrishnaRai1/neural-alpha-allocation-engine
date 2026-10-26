@@ -1,0 +1,13 @@
+{
+  "share_above_hurdle": 0.510899182561308,
+  "corr_conviction_vs_signed_return": -0.016161982549994878,
+  "hi_minus_lo_mean_21d": -0.0018136402767179479,
+  "hi_minus_lo_ci95_63session_blocks": [
+    -0.0032730172965338023,
+    -0.0003254058169826271
+  ],
+  "horizon_sessions": 21,
+  "kappa": 0.5,
+  "fee_bps": 10,
+  "gated_mean_share_active": 0.5202020202020202
+}

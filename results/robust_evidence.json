@@ -1,0 +1,18 @@
+{
+  "design": "Retrospective extension, fixed settings, no hyperparameter search",
+  "uncertainty": "252 times standard error of daily residual mean, approximately residual std * sqrt(252); heuristic box radius",
+  "annual_active_mean": -0.008523838995310803,
+  "paired_block_95_ci": [
+    -0.03541700405001039,
+    0.018935446897738985
+  ],
+  "block_sessions": 21,
+  "replicates": 2000,
+  "asset_cap": 0.2,
+  "sector_cap": 0.4,
+  "target_volatility": 0.12,
+  "confidence": 0.5,
+  "risk_aversion": 3,
+  "tracking": 0.5,
+  "forecast_clip_annual": 0.3
+}

@@ -1,22 +1,5 @@
-import tensorflow as tf
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import LSTM, Dense
+"""PyTorch LSTM used by the reproducible research pipeline."""
+from research.engine import SequenceNet
 
 def build_lstm_model(input_shape):
-    model = Sequential()
-
-    model.add(
-        LSTM(
-            64,
-            input_shape=input_shape
-        )
-    )
-
-    model.add(Dense(1))
-
-    model.compile(
-        optimizer='adam',
-        loss='mse'
-    )
-
-    return model
+    return SequenceNet(input_shape[-1], 'LSTM')

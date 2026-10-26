@@ -1,0 +1,35 @@
+\chapter{Literature Review}\label{ch:lit}
+This chapter places the project against five bodies of work: neural forecasting of returns, portfolio construction under estimation error, robust optimization, transaction-cost-aware trading, and the statistics of backtest evaluation. The aim is to separate what is established from what this project adds.
+
+\section{Neural Forecasting of Returns}
+Recurrent networks with gating \cite{hochreiter1997} and self-attention models \cite{vaswani2017} are effective on sequences with strong, repeatable structure. Daily equity returns have a very low signal-to-noise ratio, so in-sample skill rarely survives. Gu, Kelly and Xiu \cite{gu2020} compare machine-learning methods for return prediction on a broad cross-section and find that gains are concentrated in regularized and nonlinear methods but remain small relative to noise. This project is consistent with that picture: the LSTM's directional accuracy is 51.8\% and no model beats the zero forecast by more than a rounding error.
+
+The practical implication is that forecast evaluation and portfolio evaluation must be separated. A model with no detectable edge can look profitable simply because the portfolio is long equities in a rising market. Every neural policy here is therefore compared with a matched control that uses the same optimizer and mandate with zero expected alpha.
+
+\section{Portfolio Construction under Estimation Error}
+Markowitz \cite{markowitz1952} formalized the mean--variance trade-off. Michaud \cite{michaud1989} observed that unconstrained optimizers amplify estimation error, producing extreme, unstable weights, and DeMiguel, Garlappi and Uppal \cite{demiguel2009} showed that the naive equal-weight portfolio is hard to beat out of sample. These results motivate a reference portfolio the optimizer is charged for leaving, a shrunk covariance matrix \cite{ledoit2004} and box constraints on assets and sectors. The implementation uses a fixed 70/30 blend of sample covariance and its diagonal rather than the estimated Ledoit--Wolf coefficient; the choice was fixed before any experiment.
+
+\section{Robust Optimization}
+Robust optimization replaces uncertain parameters with an uncertainty set and optimizes against the worst case \cite{bental1998}. For a box set around the expected return, the worst case of a linear reward is the nominal reward minus a weighted $\ell_1$ norm of the position. Goldfarb and Iyengar \cite{goldfarb2003} developed robust portfolio selection for ellipsoidal and factor-model sets. The box set used here is the simplest member of the family and has an interpretable per-asset radius. The radius is heuristic---the annualized dispersion of matured forecast residuals---and not a calibrated confidence bound; adaptive conformal inference \cite{gibbs2021} would provide such guarantees and is left as future work.
+
+\section{Transaction Costs and Dynamic Trading}
+Lobo, Fazel and Boyd \cite{lobo2007} show that portfolio optimization with linear and fixed transaction costs remains convex. Boyd et al.\ \cite{boyd2017} extend this to multi-period trading with forecasts, costs and risk, and Garleanu and Pedersen \cite{garleanu2013} derive optimal dynamic trading with predictable returns, in which the optimal policy partially adjusts toward a target. Uziel and El-Yaniv \cite{uziel2020} study forecasting for portfolio selection with explicit costs. The common lesson is that the unit of evaluation for a forecast is the cost-adjusted decision. The $\ell_1$ trading term in this project's objective is a direct instance, and the partial adjustment it induces is visible in the fall of turnover as $\kappa$ rises.
+
+\section{Evaluation, Overfitting and Dependence}
+Bailey et al.\ \cite{bailey2014} warn that testing many configurations on one history inflates the best observed performance, and L\'opez de Prado \cite{lopezdeprado2018} provides purged validation and trial-count reporting. This project fixes every setting before replay and reports all variants, including unfavourable ones. For dependent return series, block resampling \cite{kunsch1989} and the stationary bootstrap \cite{politis1994} preserve serial dependence that independent resampling would destroy.
+
+\section{Position of This Project}
+\begin{table}[H]\centering\small\caption{What is established and what this project adds.}\label{tab:position}
+\begin{tabularx}{\textwidth}{lX}\toprule
+\textbf{Ingredient} & \textbf{Status}\\\midrule
+LSTM, attention, ridge forecasters & Established \cite{hochreiter1997,vaswani2017}\\
+Shrunk covariance, box constraints & Established \cite{ledoit2004,markowitz1952}\\
+Box-set robust counterpart & Established \cite{bental1998,goldfarb2003}\\
+$\ell_1$ transaction costs & Established \cite{lobo2007,boyd2017}\\
+Block bootstrap inference & Established \cite{kunsch1989,politis1994}\\
+\textbf{Alpha hurdle from the optimality condition} & \textbf{Added here} (Chapter~\ref{ch:conviction})\\
+\textbf{Audit of forecast conviction vs.\ outcome} & \textbf{Added here}\\
+\textbf{Conviction-gated policy and threshold sweep} & \textbf{Added here}, as a hypothesis\\
+\textbf{Decision certificate and analyst terminal} & \textbf{Added here} (Chapter~\ref{ch:terminal})\\\bottomrule
+\end{tabularx}\end{table}
+No theorem or methodological priority is claimed; the contribution is the integration, the new diagnostic and the honest empirical decomposition.

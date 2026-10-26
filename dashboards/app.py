@@ -1,649 +1,131 @@
-import streamlit as st
-import pandas as pd
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import json
 import numpy as np
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
-
-# =========================================================
-# PAGE CONFIG
-# =========================================================
-
-st.set_page_config(
-    page_title="Neural Alpha Allocation Engine",
-    page_icon="🚀",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
-# =========================================================
-# CUSTOM STYLING
-# =========================================================
-
-st.markdown("""
-<style>
-
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
-    background-color: #050816;
-    color: white;
-}
-
-.stApp {
-    background:
-        radial-gradient(circle at top left, rgba(59,130,246,0.18), transparent 25%),
-        radial-gradient(circle at top right, rgba(168,85,247,0.15), transparent 25%),
-        linear-gradient(180deg, #050816 0%, #0B1120 100%);
-}
-
-section[data-testid="stSidebar"] {
-    background:
-        linear-gradient(
-            180deg,
-            #0B1020 0%,
-            #111827 100%
-        );
-
-    border-right: 1px solid rgba(255,255,255,0.06);
-}
-
-.block-container {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
-}
-
-.hero {
-    background:
-        linear-gradient(
-            135deg,
-            rgba(37,99,235,0.22),
-            rgba(168,85,247,0.18)
-        );
-
-    border: 1px solid rgba(255,255,255,0.08);
-
-    padding: 45px;
-
-    border-radius: 30px;
-
-    margin-bottom: 30px;
-
-    box-shadow:
-        0 0 50px rgba(0,0,0,0.35);
-}
-
-.hero-title {
-    font-size: 64px;
-    font-weight: 800;
-    color: white;
-    margin-bottom: 10px;
-}
-
-.hero-subtitle {
-    color: #CBD5E1;
-    font-size: 22px;
-}
-
-.metric-card {
-    background:
-        linear-gradient(
-            145deg,
-            rgba(17,24,39,0.95),
-            rgba(31,41,55,0.88)
-        );
-
-    border: 1px solid rgba(255,255,255,0.06);
-
-    border-radius: 24px;
-
-    padding: 28px;
-
-    box-shadow:
-        0 0 25px rgba(0,0,0,0.35);
-
-    transition: all 0.3s ease;
-}
-
-.metric-card:hover {
-    transform: translateY(-6px);
-
-    box-shadow:
-        0 0 35px rgba(59,130,246,0.22);
-}
-
-.metric-title {
-    color: #94A3B8;
-    font-size: 15px;
-    margin-bottom: 10px;
-}
-
-.metric-value {
-    color: white;
-    font-size: 42px;
-    font-weight: 700;
-}
-
-.metric-positive {
-    color: #22C55E;
-    margin-top: 10px;
-}
-
-.metric-negative {
-    color: #EF4444;
-    margin-top: 10px;
-}
-
-.panel {
-    background:
-        linear-gradient(
-            145deg,
-            rgba(17,24,39,0.92),
-            rgba(31,41,55,0.88)
-        );
-
-    border-radius: 26px;
-
-    padding: 22px;
-
-    border: 1px solid rgba(255,255,255,0.05);
-
-    margin-bottom: 25px;
-
-    box-shadow:
-        0 0 22px rgba(0,0,0,0.28);
-}
-
-.sidebar-title {
-    font-size: 28px;
-    font-weight: 700;
-    color: white;
-    margin-bottom: 25px;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-# =========================================================
-# SIDEBAR
-# =========================================================
-
-st.sidebar.markdown("""
-<div class="sidebar-title">
-Neural AI Terminal
-</div>
-""", unsafe_allow_html=True)
-
-selected_asset = st.sidebar.selectbox(
-    "Asset Universe",
-    [
-        "NVDA",
-        "AAPL",
-        "MSFT",
-        "TSLA",
-        "META",
-        "AMZN",
-        "GOOGL"
-    ]
-)
-
-selected_model = st.sidebar.selectbox(
-    "Forecast Model",
-    [
-        "LSTM",
-        "Transformer",
-        "Ensemble AI"
-    ]
-)
-
-forecast_horizon = st.sidebar.slider(
-    "Forecast Horizon",
-    7,
-    180,
-    30
-)
-
-risk_profile = st.sidebar.radio(
-    "Risk Profile",
-    [
-        "Conservative",
-        "Balanced",
-        "Aggressive"
-    ]
-)
-
-st.sidebar.markdown("---")
-
-st.sidebar.info("""
-Deep Learning + Portfolio Optimization + Financial NLP + Institutional Quant Research
-""")
-
-# =========================================================
-# HERO SECTION
-# =========================================================
-
-st.markdown("""
-<div class="hero">
-
-<div class="hero-title">
-Neural Alpha Allocation Engine
-</div>
-
-<div class="hero-subtitle">
-Institutional Deep Learning Portfolio Intelligence Platform
-</div>
-
-</div>
-""", unsafe_allow_html=True)
-
-# =========================================================
-# MARKET OVERVIEW
-# =========================================================
-
-m1, m2, m3, m4 = st.columns(4)
-
-m1.metric("NASDAQ", "18,420", "+1.8%")
-m2.metric("S&P 500", "5,421", "+0.9%")
-m3.metric("BTC", "$104,200", "+3.6%")
-m4.metric("VIX", "13.2", "-4.1%")
-
-st.markdown("<br>", unsafe_allow_html=True)
-
-# =========================================================
-# PREMIUM KPI CARDS
-# =========================================================
-
-c1, c2, c3, c4 = st.columns(4)
-
-with c1:
-    st.markdown("""
-    <div class="metric-card">
-        <div class="metric-title">Portfolio Return</div>
-        <div class="metric-value">18.42%</div>
-        <div class="metric-positive">▲ +2.14%</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with c2:
-    st.markdown("""
-    <div class="metric-card">
-        <div class="metric-title">Sharpe Ratio</div>
-        <div class="metric-value">1.87</div>
-        <div class="metric-positive">▲ +0.18</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with c3:
-    st.markdown("""
-    <div class="metric-card">
-        <div class="metric-title">Annual Volatility</div>
-        <div class="metric-value">11.26%</div>
-        <div class="metric-negative">▼ -1.02%</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with c4:
-    st.markdown("""
-    <div class="metric-card">
-        <div class="metric-title">Max Drawdown</div>
-        <div class="metric-value">-6.18%</div>
-        <div class="metric-positive">▲ Recovery Improving</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-st.markdown("<br>", unsafe_allow_html=True)
-
-# =========================================================
-# MAIN DASHBOARD GRID
-# =========================================================
-
-left_col, right_col = st.columns([2.2,1])
-
-# =========================================================
-# LEFT SIDE
-# =========================================================
-
-with left_col:
-
-    st.markdown("## Portfolio Performance")
-
-    returns = np.random.randn(250).cumsum()
-
-    performance_df = pd.DataFrame({
-        "Portfolio Returns": returns
-    })
-
-    fig = px.line(
-        performance_df,
-        y="Portfolio Returns",
-        template="plotly_dark"
-    )
-
-    fig.update_traces(
-        line=dict(
-            width=4,
-            color="#60A5FA"
-        )
-    )
-
-    fig.update_layout(
-        height=520,
-
-        paper_bgcolor="#111827",
-        plot_bgcolor="#111827",
-
-        margin=dict(
-            l=10,
-            r=10,
-            t=30,
-            b=10
-        ),
-
-        font=dict(color="white"),
-
-        xaxis=dict(
-            showgrid=False
-        ),
-
-        yaxis=dict(
-            gridcolor="rgba(255,255,255,0.06)"
-        )
-    )
-
-    st.plotly_chart(
-        fig,
-        use_container_width=True
-    )
-
-    bottom_left, bottom_right = st.columns(2)
-
-    with bottom_left:
-
-        st.markdown("### Portfolio Allocation")
-
-        pie_fig = go.Figure(
-            data=[
-                go.Pie(
-                    labels=[
-                        "NVDA",
-                        "AAPL",
-                        "MSFT",
-                        "META",
-                        "AMZN"
-                    ],
-
-                    values=[
-                        24,
-                        22,
-                        18,
-                        16,
-                        20
-                    ],
-
-                    hole=0.55
-                )
-            ]
-        )
-
-        pie_fig.update_layout(
-            height=350,
-            paper_bgcolor="#111827",
-            plot_bgcolor="#111827",
-            template="plotly_dark"
-        )
-
-        st.plotly_chart(
-            pie_fig,
-            use_container_width=True
-        )
-
-    with bottom_right:
-
-        st.markdown("### Risk Heatmap")
-
-        heatmap_data = np.random.randn(8,5)
-
-        heatmap_df = pd.DataFrame(
-            heatmap_data,
-
-            columns=[
-                "AAPL",
-                "MSFT",
-                "NVDA",
-                "TSLA",
-                "META"
-            ]
-        )
-
-        st.dataframe(
-            heatmap_df.style.background_gradient(
-                cmap="viridis"
-            ),
-
-            use_container_width=True
-        )
-
-# =========================================================
-# RIGHT SIDE
-# =========================================================
-
-with right_col:
-
-    st.markdown("### AI Signal Strength")
-
-    gauge = go.Figure(
-        go.Indicator(
-            mode="gauge+number",
-
-            value=91,
-
-            title={
-                'text': "Forecast Confidence"
-            },
-
-            gauge={
-                'axis': {
-                    'range': [0,100]
-                },
-
-                'bar': {
-                    'color': "#3B82F6"
-                },
-
-                'bgcolor': "#111827",
-
-                'steps': [
-                    {
-                        'range': [0,50],
-                        'color': "#1F2937"
-                    },
-
-                    {
-                        'range': [50,80],
-                        'color': "#374151"
-                    },
-
-                    {
-                        'range': [80,100],
-                        'color': "#2563EB"
-                    }
-                ]
-            }
-        )
-    )
-
-    gauge.update_layout(
-        height=320,
-        paper_bgcolor="#111827",
-        font=dict(color="white")
-    )
-
-    st.plotly_chart(
-        gauge,
-        use_container_width=True
-    )
-
-    st.markdown("### Live AI Signals")
-
-    signal_df = pd.DataFrame({
-        "Signal": [
-            "Momentum",
-            "Volatility",
-            "Sentiment",
-            "Liquidity",
-            "Allocation"
-        ],
-
-        "Status": [
-            "Bullish",
-            "Stable",
-            "Positive",
-            "Strong",
-            "Optimized"
-        ]
-    })
-
-    st.dataframe(
-        signal_df,
-        use_container_width=True
-    )
-
-    st.markdown("### Portfolio Diagnostics")
-
-    st.metric(
-        "Expected Return",
-        "16.8%",
-        "+1.2%"
-    )
-
-    st.metric(
-        "Sortino Ratio",
-        "2.14",
-        "+0.21"
-    )
-
-    st.metric(
-        "Tracking Error",
-        "1.84%",
-        "-0.3%"
-    )
-
-# =========================================================
-# ADVANCED ANALYTICS
-# =========================================================
-
-st.markdown("---")
-
-a1, a2 = st.columns(2)
-
-with a1:
-
-    st.markdown("## Monte Carlo Simulation")
-
-    monte = np.cumsum(
-        np.random.randn(300)
-    )
-
-    monte_df = pd.DataFrame({
-        "Simulation": monte
-    })
-
-    monte_fig = px.line(
-        monte_df,
-        y="Simulation",
-        template="plotly_dark"
-    )
-
-    monte_fig.update_layout(
-        height=380,
-
-        paper_bgcolor="#111827",
-        plot_bgcolor="#111827",
-
-        margin=dict(
-            l=10,
-            r=10,
-            t=20,
-            b=10
-        )
-    )
-
-    st.plotly_chart(
-        monte_fig,
-        use_container_width=True
-    )
-
-with a2:
-
-    st.markdown("## Model Comparison")
-
-    comparison_df = pd.DataFrame({
-        "Model": [
-            "LSTM",
-            "Transformer",
-            "Ensemble AI"
-        ],
-
-        "Accuracy": [
-            82,
-            88,
-            93
-        ]
-    })
-
-    bar_fig = px.bar(
-        comparison_df,
-        x="Model",
-        y="Accuracy",
-        color="Accuracy",
-        template="plotly_dark"
-    )
-
-    bar_fig.update_layout(
-        height=380,
-
-        paper_bgcolor="#111827",
-        plot_bgcolor="#111827"
-    )
-
-    st.plotly_chart(
-        bar_fig,
-        use_container_width=True
-    )
-
-# =========================================================
-# SENTIMENT INTELLIGENCE
-# =========================================================
-
-st.markdown("---")
-
-st.markdown("## Financial Sentiment Intelligence")
-
-news1, news2, news3 = st.columns(3)
-
-with news1:
-    st.success("""
-    AI chip demand accelerates semiconductor momentum.
-    """)
-
-with news2:
-    st.info("""
-    Institutional capital rotating into growth equities.
-    """)
-
-with news3:
-    st.warning("""
-    Volatility expectations remain elevated near earnings.
-    """)
-
-# =========================================================
-# FOOTER
-# =========================================================
-
-st.markdown("---")
-
-st.caption("""
-Neural Alpha Allocation Engine © 2026
-
-Institutional Quantitative Research & Deep Learning Infrastructure
-""")
-```
+import streamlit as st
+from dashboards import theme as T
+from dashboards.workbench import workbench, architecture
+from dashboards.conviction import conviction_lab
+from dashboards.math_content import MATH, LABELS
+from analytics.performance_metrics import portfolio_metrics as metrics
+ROOT=Path(__file__).resolve().parents[1]; R=ROOT/'results'
+st.set_page_config(page_title='Neural Alpha | Research Terminal',page_icon='◈',layout='wide')
+st.markdown(T.CSS,unsafe_allow_html=True)
+
+@st.cache_data
+def load(stamp):
+    return (pd.read_csv(R/'ledger.csv',parse_dates=['date']),pd.read_csv(R/'summary.csv'),pd.read_csv(R/'diagnostics.csv',parse_dates=['date']),json.loads((R/'facts.json').read_text()))
+if not (R/'facts.json').exists():
+    st.info('Run python research/engine.py to create the dated research artifacts.'); st.stop()
+ledger,summary,diag,facts=load((R/'facts.json').stat().st_mtime)
+ledger=pd.concat([ledger,pd.read_csv(R/'robust_ledger.csv',parse_dates=['date'])],ignore_index=True)
+summary=pd.concat([summary,pd.read_csv(R/'robust_summary.csv')],ignore_index=True)
+
+# ---------------------------------------------------------------- sidebar
+st.sidebar.markdown(
+    "<div class='sb-brand-card'><div class='sb-brand-top'><div class='sb-brand-icon'>◈</div><div>"
+    "<div class='sb-brand-title'>Neural Alpha Terminal</div><div class='sb-brand-sub'>Forecast-to-Decision Allocation</div></div></div>"
+    "<div class='sb-status-strip'><div class='sb-live-pill'><span class='sb-pulse-dot'></span><span>Research archive</span></div>"
+    "<div class='sb-ver-tag'>BTP II · 2026–27</div></div></div>",unsafe_allow_html=True)
+st.sidebar.markdown("<div class='sb-sec-header'><span>WORKSPACES</span><span class='sb-sec-badge'>6 VIEWS</span></div>",unsafe_allow_html=True)
+NAV={'Overview':'◉  Overview','Allocation desk':'⚖  Allocation Desk','Conviction lab':'🎯  Conviction Lab','Mathematics':'∑  Mathematics','Models':'⚡  Models & Architecture','Evidence':'🔬  Evidence & Risk'}
+page=st.sidebar.radio('Workspace',list(NAV),format_func=NAV.get,label_visibility='collapsed')
+st.sidebar.markdown("<div class='sb-divider'></div>",unsafe_allow_html=True)
+period=st.sidebar.selectbox('Evaluation window',['Full OOS','Development','Retrospective holdout'])
+strategies=list(ledger.strategy.unique());selected=st.sidebar.selectbox('Portfolio',strategies,index=strategies.index('Conviction-gated'))
+st.sidebar.markdown("<div class='sb-divider'></div>",unsafe_allow_html=True)
+st.sidebar.markdown(
+    "<div class='sb-sec-header'><span>AUDIT & CONTRACTS</span><span class='sb-sec-badge'>CAUSAL</span></div><div class='sb-spec-card'>"
+    +''.join(f"<div class='sb-spec-row'><span class='sb-spec-k'>{k}</span><span class='sb-spec-v'>{v}</span></div>" for k,v in [('Universe','11 US large caps'),('OOS window',f"{facts['oos_start'][:4]} – {facts['oos_end'][:4]} ({facts['oos_days']:,} sessions)"),('Models','Ridge · LSTM · Transformer'),('Rebalance','Every 21 sessions'),('Costs','10 bp one-way'),('Fills','Adjusted close t−1')])
+    +"<div class='sb-audit-badge'><span>✓</span> Features end t−2 · No look-ahead</div></div>"
+    "<div style='margin-top:12px;font-size:11px;color:#898781'>IIT Kharagpur · Rai Krishna · 23CH3FP03<br/>Historical research · not a broker</div>",unsafe_allow_html=True)
+
+d=ledger.copy()
+if period=='Development':d=d[d.date<'2022-01-01']
+elif period=='Retrospective holdout':d=d[d.date>='2022-01-01']
+pivot=d.pivot(index='date',columns='strategy',values='net');chosen=d[d.strategy==selected];m=metrics(chosen.net)
+
+def chart(fig,height=400,title=''):
+    T.layout(fig,title=title,height=height);fig.update_layout(colorway=T.SERIES);st.plotly_chart(fig,width='stretch')
+def tiles_for(m,label):
+    st.markdown(T.tiles([('Net CAGR',f"{m['cagr']:.2%}",label,T.SERIES[0]),('Volatility',f"{m['volatility']:.2%}",'annualized',T.SERIES[2]),('Sharpe',f"{m['sharpe']:.2f}",'risk-free 0',T.SERIES[3]),('Max drawdown',f"{m['max_drawdown']:.1%}",'peak to trough',T.SERIES[1])]),unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- pages
+if page=='Overview':
+    S=summary[summary.period=='Full OOS'].set_index('strategy');g,b,rc=S.loc['Conviction-gated'],S.loc['Robust allocation'],S.loc['Risk-only control']
+    st.markdown(T.hero('BTP II · Neural Alpha Allocation Engine','When is a forecast worth trading?','Causal neural forecasts feed a robust, cost-aware optimizer under asset, sector and volatility limits. Every forecast must clear an alpha hurdle before it can move the book, and every result is compared with a matched control.'),unsafe_allow_html=True)
+    st.markdown(T.tiles([('Conviction-gated CAGR',f'{g.cagr:.2%}',f'{g.cagr-b.cagr:+.2%} vs robust base',T.SERIES[2]),('Robust base CAGR',f'{b.cagr:.2%}',f'turnover {b.annual_turnover:.1f}× NAV',T.SERIES[0]),('Risk-only control',f'{rc.cagr:.2%}','same optimizer, zero alpha',T.SERIES[1]),('Turnover cut κ 0→1','37.7%','9.32× → 5.81× NAV',T.SERIES[3])]),unsafe_allow_html=True)
+    st.markdown(T.callout('warn','<b>Verdict.</b> Uncertainty restraint reliably cuts trading. Larger forecasts were <i>not</i> more reliable, so gating weak ideas helps a little; but the matched risk-only control still has the highest CAGR and neural alpha is not proven.'),unsafe_allow_html=True)
+    st.markdown(T.head('Capital growth after costs',f'{period} · selected: {selected}'),unsafe_allow_html=True)
+    compare=st.multiselect('Compare portfolios',strategies,default=list(dict.fromkeys([selected,'Robust allocation','Risk-only control','Equal weight'])))or[selected]
+    nav=(1+pivot[compare]).cumprod();chart(px.line(nav,labels={'value':'Growth of $1','date':'','variable':''}),430)
+    tiles_for(m,selected)
+    c1,c2=st.columns(2)
+    with c1:
+        st.markdown(T.head('Drawdown'),unsafe_allow_html=True);chart(px.line(nav/nav.cummax()-1,labels={'value':'Drawdown','date':'','variable':''}),300)
+    with c2:
+        st.markdown(T.head('Return and risk','each point is one portfolio'),unsafe_allow_html=True)
+        z=summary[summary.period==period];fig=px.scatter(z,x='volatility',y='cagr',hover_name='strategy',color='sharpe',color_continuous_scale='Teal');fig.update_traces(marker_size=13);fig.update_xaxes(tickformat='.0%');fig.update_yaxes(tickformat='.0%');chart(fig,300)
+    st.markdown(T.head('Calendar returns'),unsafe_allow_html=True)
+    annual=(1+pivot[compare]).resample('YE').prod()-1;annual.index=annual.index.year.astype(str)
+    chart(px.imshow(annual.T,text_auto='.0%',color_continuous_scale='RdBu',color_continuous_midpoint=0,aspect='auto'),280)
+elif page=='Allocation desk':
+    st.markdown(T.hero('Decision workbench','Allocation desk','Pick a historical date and a mandate. The optimizer reruns and returns proposed trades, risk attribution, stress losses, the reason for each position and a dated decision certificate.'),unsafe_allow_html=True)
+    workbench(chart)
+elif page=='Conviction lab':
+    st.markdown(T.hero('New contribution','Conviction lab','Every forecast must clear an alpha hurdle, the trading charge plus the uncertainty charge. See which forecasts clear it, whether high conviction predicted better outcomes, and what happens when only those forecasts are traded.'),unsafe_allow_html=True)
+    conviction_lab(chart)
+elif page=='Mathematics':
+    st.markdown(T.hero('Formal specification','Mathematics','The complete model, stated so it can be checked line by line. Each equation carries the reason it is there and defines every symbol it uses.'),unsafe_allow_html=True)
+    for tab,key in zip(st.tabs([f'  {LABELS[k]}  ' for k in MATH]),MATH):
+        mm=MATH[key]
+        with tab:
+            st.markdown(f"<div style='font-size:1.22rem;font-weight:650;color:{T.INK};margin:10px 0 8px 0'>{mm['title']}</div><div class='mathlead'>{mm['intro']}</div>",unsafe_allow_html=True)
+            for i,(latex,cap,vs) in enumerate(mm['blocks'],1):
+                st.markdown(f"<div class='eq-header'><span class='eq-title'>EQUATION ({i})</span></div>",unsafe_allow_html=True);st.latex(latex)
+                st.markdown(f"<div class='eqcap'>{cap}</div>",unsafe_allow_html=True)
+                if vs:st.markdown("<div class='var-box'><div class='var-header'><span class='var-pill'>VARIABLE DEFINITIONS & NOTATION</span></div><div class='var-table'>"+''.join(f"<div class='var-row'><span class='var-sym'>{v}</span><span class='var-desc'>{t}</span></div>" for v,t in vs)+"</div></div>",unsafe_allow_html=True)
+elif page=='Models':
+    st.markdown(T.hero('Pipeline and forecasters','Models & architecture','From market observation to a reviewable trade, and how good the forecasts actually are out of sample.'),unsafe_allow_html=True)
+    t1,t2=st.tabs(['  System architecture  ','  Forecast laboratory  '])
+    with t1:architecture(chart)
+    with t2:
+        st.image(str(R/'figures'/'models_v2.png'),caption='Implemented model computation graph',width='stretch')
+        fm=pd.read_csv(R/'forecast_metrics.csv');st.dataframe(fm,width='stretch',hide_index=True)
+        st.markdown(T.callout('info','Directional accuracy is measured on daily return signs. A zero forecast is a hard noise baseline: no model beats it by more than a rounding error.'),unsafe_allow_html=True)
+        c1,c2=st.columns(2)
+        with c1:chart(px.line(diag,x='date',y='reliability'),300,'Trailing skill vs zero forecast')
+        with c2:chart(px.line(diag.assign(coverage=diag.coverage.rolling(63).mean()),x='date',y='coverage'),300,'63-session interval coverage')
+        st.dataframe(pd.read_csv(R/'lineage.csv'),width='stretch',hide_index=True)
+else:
+    st.markdown(T.hero('Matched experiments','Evidence & risk','Ablations, matched controls, paired inference, cost stress and every downloadable artifact.'),unsafe_allow_html=True)
+    t1,t2,t3=st.tabs(['  Experiments  ','  Costs & correlation  ','  Downloads  '])
+    with t1:
+        z=pd.read_csv(R/'robust_summary.csv');z=z[z.period==period]
+        fig=px.bar(z,x='strategy',y='cagr',color='strategy');fig.update_yaxes(tickformat='.0%');chart(fig,320,'Net CAGR by policy')
+        st.dataframe(z.drop(columns='period').set_index('strategy').style.format('{:.4f}'),width='stretch')
+        ev=json.loads((R/'robust_evidence.json').read_text());lo,hi=ev['paired_block_95_ci']
+        st.markdown(T.tiles([('Robust − risk-only',f"{ev['annual_active_mean']:+.2%}",'annual mean',T.SERIES[1]),('95% block interval',f'[{lo:+.1%}, {hi:+.1%}]','spans zero',T.SERIES[1]),('Blocks · replicates','21 · 2,000','paired',T.SERIES[0])],3),unsafe_allow_html=True)
+        sens=R/'sensitivity.csv'
+        if sens.exists():
+            s=pd.read_csv(sens);c1,c2=st.columns(2)
+            with c1:k=s[s.sweep=='kappa'];chart(px.line(k,x='value',y='annual_turnover',markers=True,labels={'value':'κ','annual_turnover':'Annual traded NAV'}),300,'Turnover vs uncertainty penalty κ')
+            with c2:t=s[s.sweep=='threshold'];fig=px.line(t,x='value',y='cagr',markers=True,labels={'value':'CR threshold','cagr':'Net CAGR'});fig.update_yaxes(tickformat='.1%');chart(fig,300,'CAGR vs conviction-gate threshold')
+        for item in facts['limitations']:st.markdown('• '+item)
+    with t2:
+        tiles_for(m,selected);cost=st.slider('One-way proportional trading cost (bp)',0,100,10)
+        shocked=chosen.gross-chosen.turnover*cost/10000;sm=metrics(shocked)
+        st.metric('Static-path stressed CAGR',f'{sm["cagr"]:.2%}',f'{sm["cagr"]-m["cagr"]:.2%}')
+        chart(px.line(pd.DataFrame({'Base net':(1+chosen.set_index('date').net).cumprod(),'Cost scenario':pd.Series((1+shocked).cumprod().values,index=chosen.date)})),340)
+        st.caption('Holds the original holdings path fixed; it does not re-optimize or model market impact.')
+        chart(px.imshow(pivot.corr(),zmin=-1,zmax=1,color_continuous_scale='RdBu_r'),480,'Return correlation between portfolios')
+    with t3:
+        for name,label in [('Krishna_Rai_BTP2_Report.pdf','BTP II report (PDF)'),('Krishna_Rai_BTP2_Presentation.pdf','Presentation (PDF)'),('Krishna_Rai_BTP2_Presentation.pptx','Presentation (PPTX)')]:
+            p=ROOT/'docs'/name
+            if p.exists():st.download_button(label,p.read_bytes(),name)
+        st.download_button('Full ledger (CSV)',(R/'ledger.csv').read_bytes(),'ledger.csv');st.download_button('Provenance manifest (JSON)',(R/'facts.json').read_bytes(),'facts.json')
+st.caption('NEURAL ALPHA · reproducible research · historical adjusted-close proxy execution · snapshot ends '+facts['data_end'])

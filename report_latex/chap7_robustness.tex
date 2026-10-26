@@ -1,0 +1,88 @@
+\chapter{Statistical Inference and Robustness}\label{ch:robustness}
+\section{Paired Block Bootstrap}
+The analysis resamples paired return differences in contiguous 21-session blocks, using 2,000 replicates and seed 42. Synthetic samples retain the original series length. The statistic is annualized arithmetic mean daily return difference.
+
+This is descriptive uncertainty under a moving-block procedure. It does not correct for unrecorded experimentation, test the entire model-development process or guarantee a future effect. Other block lengths can change the interval.
+
+The gate-matched interval is the relevant alpha comparison. Its magnitude is tiny and it spans zero. Differences against fully invested controls mostly reflect lower equity participation.
+\begin{figure}[H]\centering\includegraphics[width=0.7\textwidth]{bootstrap_ci}\caption{Block-bootstrap 95\% intervals for the two key comparisons.}\label{fig:ci}\end{figure}
+\begin{table}[H]\centering\small\caption{Validation under dependence.}\label{tab:validation}
+\begin{tabular}{lrl}\toprule
+\textbf{Test} & \textbf{Result} & \textbf{Verdict} \\ \midrule
+Robust $-$ risk-only, annual mean & -0.85\% & inconclusive \\
+95\% CI, 21-session blocks & [-3.54\%, 1.89\%] & spans zero \\
+High $-$ low conviction, 21 sessions & -0.18\% & negative \\
+95\% CI, 63-session blocks & [-0.33\%, -0.03\%] & excludes zero \\
+Replicates & 2,000 & paired \\
+\bottomrule\end{tabular}\end{table}
+
+\section{Calendar Robustness}
+\begin{table}[H]\centering\footnotesize\caption{Calendar-year net returns of the robust policies.}\label{tab:annual}
+\begin{tabular}{lrrrrrr}\toprule
+\textbf{Year} & \textbf{Robust} & \textbf{No unc.} & \textbf{High unc.} & \textbf{Risk-only} & \textbf{50 bp} & \textbf{Gated} \\ \midrule
+2014 & 0.2\% & -1.8\% & 4.8\% & 5.6\% & -1.4\% & -0.1\% \\
+2015 & 6.7\% & 8.2\% & 4.1\% & 1.6\% & 3.7\% & 7.9\% \\
+2016 & 13.2\% & 14.2\% & 13.8\% & 14.7\% & 9.8\% & 14.1\% \\
+2017 & 22.0\% & 22.6\% & 21.5\% & 21.9\% & 17.0\% & 22.2\% \\
+2018 & -9.2\% & -9.2\% & -8.1\% & -1.6\% & -9.7\% & -8.1\% \\
+2019 & 27.2\% & 28.0\% & 24.3\% & 26.5\% & 23.8\% & 27.1\% \\
+2020 & 0.3\% & 1.7\% & 4.5\% & -0.7\% & -1.4\% & -1.0\% \\
+2021 & 16.8\% & 13.9\% & 12.2\% & 18.6\% & 13.6\% & 16.3\% \\
+2022 & -4.4\% & -2.8\% & -1.6\% & -1.2\% & -5.7\% & -2.7\% \\
+2023 & 13.9\% & 12.1\% & 15.0\% & 11.8\% & 10.8\% & 15.5\% \\
+2024 & 27.4\% & 30.3\% & 23.6\% & 24.1\% & 24.5\% & 28.1\% \\
+2025 & 20.0\% & 19.5\% & 19.2\% & 20.9\% & 16.8\% & 19.7\% \\
+\bottomrule\end{tabular}\end{table}
+
+No policy dominates every year. The conviction-gated policy beats the base robust policy in 7 of 12 years. The risk-only control is strongest in strong up-markets, where its higher equity exposure pays.
+\section{Development versus Retrospective Holdout}
+\begin{table}[H]\centering\footnotesize\caption{Development period (2014--2021).}\label{tab:dev}
+\begin{tabular}{lrrrrr}\toprule
+\textbf{Policy} & \textbf{CAGR} & \textbf{Volatility} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Turnover} \\ \midrule
+Robust allocation & 9.05\% & 12.82\% & 0.740 & -21.88\% & 7.98$\times$ \\
+No uncertainty & 9.07\% & 12.69\% & 0.748 & -20.60\% & 9.27$\times$ \\
+High uncertainty & 9.19\% & 11.77\% & 0.806 & -18.24\% & 5.79$\times$ \\
+Risk-only control & 10.35\% & 13.84\% & 0.781 & -26.92\% & 0.62$\times$ \\
+Robust 50bp & 6.40\% & 12.77\% & 0.550 & -21.55\% & 6.61$\times$ \\
+Conviction-gated & 9.19\% & 12.79\% & 0.751 & -22.05\% & 7.74$\times$ \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\footnotesize\caption{Retrospective holdout (2022--2025).}\label{tab:hold}
+\begin{tabular}{lrrrrr}\toprule
+\textbf{Policy} & \textbf{CAGR} & \textbf{Volatility} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Turnover} \\ \midrule
+Robust allocation & 13.70\% & 11.94\% & 1.135 & -18.20\% & 8.14$\times$ \\
+No uncertainty & 14.21\% & 11.97\% & 1.169 & -17.82\% & 9.42$\times$ \\
+High uncertainty & 13.69\% & 11.24\% & 1.198 & -16.36\% & 5.85$\times$ \\
+Risk-only control & 13.54\% & 12.20\% & 1.103 & -13.98\% & 0.52$\times$ \\
+Robust 50bp & 11.10\% & 11.88\% & 0.945 & -19.03\% & 6.95$\times$ \\
+Conviction-gated & 14.68\% & 11.85\% & 1.215 & -17.16\% & 7.85$\times$ \\
+\bottomrule\end{tabular}\end{table}
+
+The ordering of uncertainty variants by turnover is identical in both periods, which supports the turnover finding. Return rankings change between periods, which is consistent with the inconclusive alpha result.
+\section{Cost Stress on Fixed Paths}
+The risk workspace permits cost stresses from zero to 100 basis points while holding historical positions fixed. It answers what the measured path would cost at another coefficient, not how decisions would adapt.
+
+The passport includes a common 10\% equity gap, a 20\% technology shock with 5\% losses elsewhere, and a 25\% energy shock with 3\% losses elsewhere. Cash is unchanged. These are scenarios, not forecasts or probabilities.
+
+Scenario losses are current weights times assumed asset shocks. They exclude market-impact feedback, intraday liquidity failure and nonlinear instruments. The arithmetic is intended to be reviewable.
+\begin{table}[H]\centering\footnotesize\caption{Static-path cost stress for the original gate experiment.}\label{tab:coststress}
+\begin{tabular}{lrrrr}\toprule
+\textbf{Strategy} & \textbf{Cost (bp)} & \textbf{CAGR} & \textbf{Sharpe} & \textbf{Max DD} \\ \midrule
+Equal weight & 0 & 17.35\% & 1.042 & -30.44\% \\
+Equal weight & 25 & 17.17\% & 1.033 & -30.45\% \\
+Equal weight & 100 & 16.66\% & 1.007 & -30.47\% \\
+Neural ensemble & 0 & 15.96\% & 1.012 & -28.67\% \\
+Neural ensemble & 25 & 15.44\% & 0.984 & -28.71\% \\
+Neural ensemble & 100 & 13.89\% & 0.898 & -28.81\% \\
+Uncertainty gate & 0 & 7.72\% & 0.913 & -17.28\% \\
+Uncertainty gate & 25 & 7.67\% & 0.907 & -17.28\% \\
+Uncertainty gate & 100 & 7.50\% & 0.890 & -17.28\% \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.75\textwidth]{costs}\caption{Original gate experiment: CAGR as a function of one-way cost.}\label{fig:costs}\end{figure}
+
+\section{Exposure and Downside Attribution}
+Equal weighting is the internal equity factor. Beta is covariance with that portfolio divided by its variance. It is not an S\&amp;P 500 beta or a market-neutral alpha regression.
+
+Average cash quantifies participation. Historical expected shortfall summarizes the worst empirical five percent of daily outcomes. These help distinguish a better forecast from less equity risk.
+
+The gate behaves as a defensive equity allocation. That can serve an investor who values downside moderation, but an appropriately scaled simple comparator is needed before attributing value to neural forecasts.
+\begin{figure}[H]\centering\includegraphics[width=0.8\textwidth]{drawdown}\caption{Drawdowns of the original gate experiment and benchmarks.}\label{fig:dd}\end{figure}

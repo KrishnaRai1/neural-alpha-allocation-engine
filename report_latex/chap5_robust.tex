@@ -1,0 +1,77 @@
+\chapter{Experiments 2--4: Robust Allocation}\label{ch:robust}
+\section{Portfolio Construction and Constraints}
+The starting score is inverse trailing asset volatility. A bounded exponential of forecast return divided by volatility tilts that score. In the gated portfolio, realized reliability multiplies the tilt. Standalone model portfolios use full conviction for comparison.
+
+A water-filling normalization caps each desired risky weight at 20\%. The uncertainty multiplier then scales total risky exposure and leaves cash. The rule is long-only and unlevered. It is not an exact maximum-Sharpe or mean-CVaR optimizer.
+
+The uncertainty multiplier is 0.25 + 0.75 / (1 + mean(error width / asset volatility)). Larger normalized errors reduce equity exposure. A desired volatility ceiling can reduce it further. Cash earns zero.
+
+Desired weights blend with current holdings. Market drift and partial adjustment can exceed a desired asset cap between reviews. The 20\% cap applies to fresh desired risky allocations, not an always-binding daily hard limit.
+
+\section{Experimental Design}
+\begin{table}[H]\centering\small\caption{The five robust-allocation policies. Only the named ingredient changes.}\label{tab:design}
+\begin{tabular}{lcccl}\toprule
+\textbf{Policy} & \textbf{$\kappa$} & \textbf{Expected alpha} & \textbf{Cost} & \textbf{Purpose} \\ \midrule
+Robust allocation & 0.5 & ensemble & 10 bp & primary policy \\
+No uncertainty & 0 & ensemble & 10 bp & remove restraint \\
+High uncertainty & 1.0 & ensemble & 10 bp & double restraint \\
+Risk-only control & 0.5 & zero & 10 bp & isolate neural alpha \\
+Robust 50bp & 0.5 & ensemble & 50 bp & cost fragility \\
+\bottomrule\end{tabular}\end{table}
+
+All policies review every 21 sessions, use the same forecasts, covariance, constraints and execution convention, and start from cash in January 2014.
+
+\section{Self-Financing Accounting}
+Let u denote drifted pretrade holdings and w denote posttrade risky weights as fractions of starting NAV. Turnover is the sum of absolute differences between w and u. Cost is the fee coefficient times turnover. Gross return is w dotted with realized asset returns.
+
+Net return equals gross minus cost. Next-period risky weights equal w times one plus the asset return, divided by one plus the net portfolio return. Cash is the remaining budget. This accounts for market drift and fees.
+
+The ledger records date, strategy, gross, net, turnover, cost and cash. The gate history adds individual weights. Checks require net equals gross minus cost, weights plus cash plus paid costs sum to starting NAV, and no unintended negative cash.
+
+This is research accounting, not a broker fill ledger. Adjusted returns absorb vendor dividend and split conventions rather than separately logging physical corporate-action cash flows.
+
+\section{Results}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{robust_paths}\caption{Net wealth (top) and drawdown (bottom) of the robust policies.}\label{fig:paths}\end{figure}
+\begin{table}[H]\centering\small\caption{Full out-of-sample results.}\label{tab:robust}
+\begin{tabular}{lrrrrr}\toprule
+\textbf{Policy} & \textbf{CAGR} & \textbf{Volatility} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Turnover} \\ \midrule
+Robust allocation & 10.57\% & 12.53\% & 0.865 & -21.88\% & 8.03$\times$ \\
+No uncertainty & 10.75\% & 12.46\% & 0.882 & -20.60\% & 9.32$\times$ \\
+High uncertainty & 10.67\% & 11.59\% & 0.932 & -18.24\% & 5.81$\times$ \\
+Risk-only control & 11.40\% & 13.31\% & 0.878 & -26.92\% & 0.58$\times$ \\
+Robust 50bp & 7.94\% & 12.48\% & 0.675 & -21.55\% & 6.72$\times$ \\
+Conviction-gated & 10.98\% & 12.49\% & 0.897 & -22.05\% & 7.77$\times$ \\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Uncertainty controls trading intensity}
+The base robust allocator turns over 8.03 times NAV per year. Without the uncertainty penalty turnover rises to 9.32; at $\kappa=1$ it falls to 5.81, a 37.7\% reduction relative to $\kappa=0$. Maximum drawdown falls from 20.60\% to 18.24\% while CAGR changes only from 10.75\% to 10.67\%.
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{robust_ablations}\caption{Ablations: net CAGR, maximum drawdown and annual traded NAV.}\label{fig:ablations}\end{figure}
+
+\subsection{Neural complexity does not establish economic value}
+The risk-only optimizer earns 11.40\% versus 10.57\% for the base robust allocator. The paired 21-session block bootstrap gives an annual mean difference of -0.85\% with 95\% interval [-3.54\%, 1.89\%]. Because the interval includes zero and the design is retrospective, incremental neural alpha is inconclusive with a negative point estimate.
+
+\subsection{Cost fragility}
+At 50 bp the policy re-optimizes and trades less (6.72$\times$) but CAGR falls to 7.94\%: 2.6 percentage points that adaptation cannot remove.
+
+\subsection{Ex ante constraints and realized risk}
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{robust_decisions}\caption{Rebalance turnover and estimated volatility. The 12\% ceiling is checked when each portfolio is formed.}\label{fig:decisions}\end{figure}
+Although the optimizer enforces a 12\% estimated volatility ceiling, the robust portfolio realizes 12.53\% and the risk-only control 13.31\%. Covariance error and drift between reviews mean an estimated ceiling is not a pathwise limit.
+
+\section{Sensitivity to the Uncertainty Penalty}
+\begin{table}[H]\centering\small\caption{Seven-point sweep of $\kappa$; all other settings fixed.}\label{tab:kappa}
+\begin{tabular}{crrrrr}\toprule
+\textbf{$\kappa$} & \textbf{CAGR} & \textbf{Volatility} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Turnover} \\ \midrule
+0.00 & 10.75\% & 12.46\% & 0.882 & -20.60\% & 9.32$\times$ \\
+0.25 & 10.77\% & 12.57\% & 0.877 & -21.31\% & 8.79$\times$ \\
+0.50 & 10.57\% & 12.53\% & 0.865 & -21.88\% & 8.03$\times$ \\
+0.75 & 10.27\% & 12.25\% & 0.860 & -21.15\% & 7.06$\times$ \\
+1.00 & 10.67\% & 11.59\% & 0.932 & -18.24\% & 5.81$\times$ \\
+1.50 & 11.25\% & 12.46\% & 0.918 & -22.75\% & 2.88$\times$ \\
+2.00 & 11.33\% & 13.25\% & 0.877 & -26.92\% & 1.55$\times$ \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{sens_kappa}\caption{Effect of $\kappa$ on turnover, drawdown and Sharpe.}\label{fig:senskappa}\end{figure}
+
+Turnover falls monotonically from 9.32$\times$ to 1.55$\times$ as $\kappa$ rises from 0 to 2---the most robust finding of the project. Return and risk are not monotonic: Sharpe peaks at $\kappa=1$, but beyond it the book drifts to the reference and drawdown deepens to 26.92\%. A single optimal $\kappa$ is not identified by one history.
+\begin{insightbox}[Verdict on RQ2 and RQ3]
+RQ2: H0 rejected---uncertainty restraint is an effective trading-intensity control. RQ3: inconclusive---the neural tilt does not beat the matched zero-alpha control.
+\end{insightbox}

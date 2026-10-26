@@ -1,0 +1,42 @@
+\chapter{Year-by-Year Wealth Paths}
+Each figure shows the original uncertainty-gate experiment within one calendar year; Table~\ref{tab:annual} gives the corresponding returns of the robust policies.
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2014}\caption{2014.}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2015}\caption{2015.}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2016}\caption{2016.}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2017}\caption{2017.}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2018}\caption{2018.}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2019}\caption{2019.}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2020}\caption{2020.}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2021}\caption{2021.}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2022}\caption{2022.}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2023}\caption{2023.}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2024}\caption{2024.}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{year_2025}\caption{2025.}\end{minipage}\hfill\end{figure}
+\chapter{Asset-Level Diagnostics}
+Normalized price (top) and drawdown (bottom) of each asset over the full archive.
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_AAPL}\caption{AAPL (Technology).}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_MSFT}\caption{MSFT (Technology).}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_AMZN}\caption{AMZN (Cons. discretionary).}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_GOOGL}\caption{GOOGL (Communication).}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_JPM}\caption{JPM (Financials).}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_JNJ}\caption{JNJ (Healthcare).}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_PG}\caption{PG (Cons. staples).}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_XOM}\caption{XOM (Energy).}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_CVX}\caption{CVX (Energy).}\end{minipage}\hfill\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_WMT}\caption{WMT (Cons. staples).}\end{minipage}\hfill\end{figure}
+\begin{figure}[H]\centering\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{asset_IBM}\caption{IBM (Technology).}\end{minipage}\hfill\end{figure}
+\chapter{Engineering Implementation and Reproducibility}
+\section{Reproduction Sequence}
+\begin{lstlisting}
+python research/engine.py              # forecasts, ledgers, checkpoints
+python scripts/run_robust_research.py  # five robust policies
+python scripts/novelty_research.py     # conviction audit + gated policy
+python scripts/sensitivity.py          # kappa and threshold sweeps
+python scripts/novelty_figures.py      # figures
+python scripts/build_report_tex.py     # this report
+python scripts/build_deck.py           # presentation
+python -m pytest -q                    # 16 tests
+python -m streamlit run dashboards/app.py
+\end{lstlisting}
+\section{Reproducibility Checklist}
+\begin{tabularx}{\textwidth}{lX}\toprule
+Random seed & 42 for all neural training\\
+Training & Annual refit, up to 1,260 matured targets, training-only scaler\\
+Information cutoff & Feature window ends $t-2$; proxy fill $t-1$; return $t$ accounted\\
+Settings & All fixed before replay; no hyperparameter search\\
+Solver acceptance & Failure or violation beyond $10^{-7}$ raises an error\\
+Software & Python 3.11, PyTorch, SciPy, Streamlit, Plotly, ReportLab, python-pptx\\\bottomrule
+\end{tabularx}
+\section{Alpha Hurdle Module}
+\lstinputlisting[language=Python]{../optimization/hurdle.py}
+\section{Allocator Source}
+\lstinputlisting[language=Python]{../optimization/robust_allocator.py}

@@ -1,0 +1,181 @@
+\chapter{Data, Causal Design and Forecasting Models}\label{ch:data}
+\section{Research Design}
+Prediction and portfolio decision making are different problems. A small improvement in forecast error need not survive costs, and a smaller drawdown can arise solely from lower market exposure. This study makes those distinctions explicit before judging the usefulness of neural models.
+
+The main hypothesis is that a reliability-dependent forecast tilt adds value beyond a portfolio with the same uncertainty exposure and trading controls. A second hypothesis examines whether uncertainty-aware cash allocation moderates downside. A third asks whether turnover control preserves more value than increasing model complexity.
+
+The distinctive project artifact combines causal neural forecasts, forecast abstention, a risk-matched counterfactual and a decision passport. The ingredients have established precedents [1-5]. The project does not claim that LSTMs, attention, volatility targeting or empirical prediction intervals are themselves novel.
+
+\section{Audit of the Inherited Project}\label{sec:inherited}
+The inherited dashboard generated random cumulative values and random heatmaps while displaying fixed portfolio returns, market quotations, confidence and model accuracy. Those numbers were not connected to a backtest. The replacement terminal reads dated result artifacts for every performance panel.
+
+The inherited Transformer consisted of a dense layer. The rebuild uses learned temporal positions, four attention heads, a feed-forward encoder and an asset-return projection. The LSTM runs in the same PyTorch walk-forward pipeline.
+
+Legacy evaluation and prediction CSV files contain price columns without dates. They cannot establish when a forecast was available. They remain archived but are excluded from headline results. The dated input archive is copied into this project with provenance hashes.
+
+Legacy prediction normalization could produce negative or unintended exposures. It now validates finite inputs and returns a nonnegative budget. The new allocator uses an inverse-volatility prior with explicit desired-weight caps.
+
+\section{Market Archive and Universe}
+The common archive contains 11 USD-listed equities: AAPL, MSFT, AMZN, GOOGL, JPM, JNJ, PG, XOM, CVX, WMT, IBM. Adjusted closes form daily simple returns. This avoids comparing nominal price units and provides a total-return proxy subject to vendor adjustment conventions.
+
+The source archive spans 2010-01-04 to 2025-12-30. Files were copied from the dated extended market archive in the reference project into datasets/market. Each file has a recorded row count and SHA-256 digest. Prices are joined on a common calendar and rows with missing observations are removed.
+
+Validation rejects duplicate dates and nonpositive prices. These checks do not establish corporate-action accuracy or prospective asset selection. Source hashes identify the snapshot rather than proving an immutable market truth.
+\begin{table}[H]\centering\small\caption{Asset universe, full archive 2010--2025.}\label{tab:assets}
+\begin{tabular}{llrrrr}\toprule
+\textbf{Asset} & \textbf{Sector} & \textbf{CAGR} & \textbf{Vol.} & \textbf{Max DD} & \textbf{Ens. dir. acc.} \\ \midrule
+AAPL & Technology & 26.5\% & 28.2\% & -43.8\% & 51.1\% \\
+MSFT & Technology & 21.0\% & 25.5\% & -37.1\% & 49.9\% \\
+AMZN & Cons. discretionary & 24.9\% & 32.8\% & -56.1\% & 51.0\% \\
+GOOGL & Communication & 20.7\% & 27.7\% & -44.3\% & 50.6\% \\
+JPM & Financials & 16.4\% & 27.6\% & -43.6\% & 50.7\% \\
+JNJ & Healthcare & 10.8\% & 16.9\% & -27.4\% & 50.1\% \\
+PG & Cons. staples & 8.6\% & 17.2\% & -25.5\% & 50.1\% \\
+XOM & Energy & 7.5\% & 24.9\% & -62.4\% & 49.2\% \\
+CVX & Energy & 8.5\% & 26.6\% & -55.8\% & 50.7\% \\
+WMT & Cons. staples & 14.5\% & 19.6\% & -36.4\% & 50.2\% \\
+IBM & Technology & 9.3\% & 22.8\% & -43.7\% & 50.7\% \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.62\textwidth]{correlation}\caption{Return correlation across the eleven assets.}\label{fig:corr}\end{figure}
+
+\section{Selection Bias and Scope of Inference}
+The universe is a fixed set of recognizable surviving large-cap companies, not a historical membership list. This creates selection and survivorship bias. The equal-weight benchmark shares the universe, but that does not eliminate bias in absolute performance.
+
+All exposures are USD-listed equities. This resolves the mixed-market ambiguity of the undated legacy examples, but does not produce global or multi-asset diversification. Country and sector concentration remain material.
+
+The common-calendar join removes missing observations. Production ingestion should distinguish holidays, stale quotes, suspensions and failed downloads. A complete panel can conceal operational differences.
+
+The result supports a methodological comparison within this archive. It does not establish a population claim about all equities, live fund performance, institutional capacity or future returns.
+
+\section{Decision Clock and Leakage Controls}
+Let $r_t$ denote the adjusted-close return ending at close t. Its feature window contains returns t-21 through t-2. The last feature is known a full session before the proxy fill at close t-1. The portfolio then earns $r_t$.
+
+Annual fits use only targets from earlier years. Scaling is fitted on training windows and applied unchanged to the test year. The label is aligned with the actual return evaluated; the target never enters its own feature vector.
+
+Reliability and interval calculations omit the most recent outcome that is unavailable at the signal cutoff. This is distinct from holdings valuation: pretrade holdings can be valued at the fill close while the predictive information is deliberately older.
+
+An adjusted-close fill remains a research proxy. It is not an executable quote. A trading engine should use raw prices, next-open orders, actual spreads and separately reconciled corporate-action cash flows.
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{clock_v2}\caption{Decision timing: features end at $t-2$, the proxy fill is at $t-1$, the return at $t$ is accounted.}\label{fig:clock}\end{figure}
+
+\section{Return Features and Targets}
+Each observation is a 20-session matrix of asset simple returns. Return inputs avoid the scale problem of forecasting nominal prices directly. Targets are daily asset returns aligned to the delayed decision clock.
+
+StandardScaler uses training observations only. Flattened training windows estimate per-asset means and scales, and each window retains its temporal order. Targets are multiplied by 100 for fitting and converted back during inference.
+
+Ridge receives the flattened sequence; the neural models receive the temporal tensor. All models share the information set and target. No news, future regime labels or macroeconomic revisions enter this experiment.
+
+The restricted feature set makes attribution easier. Adding many features without timestamp controls expands researcher discretion. An extension must establish causal availability and retain unchanged simple controls.
+
+\section{Annual Walk-Forward Protocol}
+The first test year is 2014. At each year boundary, models are rebuilt using up to 1,260 trailing targets from earlier years. The architecture and training recipe stay fixed. This is calendar walk-forward evaluation with a rolling five-year estimation window.
+
+The recipe uses seed 42, twelve epochs, Adam learning rate 0.001, batch size 128, weight decay 0.01 and gradient clipping at 1.0. These choices permit CPU reproduction; they are not claimed to be optimal.
+
+The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No sealed test, nested hyperparameter search, seed sweep or prospective validation is claimed.
+\begin{table}[H]\centering\footnotesize\caption{Annual training lineage. Each test year uses only earlier matured targets.}\label{tab:lineage}
+\begin{tabular}{lllr}\toprule
+\textbf{Test year} & \textbf{Train start} & \textbf{Last target} & \textbf{Train rows} \\ \midrule
+2014 & 2010-02-04 & 2013-12-30 & 983 \\
+2015 & 2010-02-04 & 2014-12-30 & 1235 \\
+2016 & 2010-12-29 & 2015-12-30 & 1260 \\
+2017 & 2011-12-28 & 2016-12-29 & 1260 \\
+2018 & 2012-12-28 & 2017-12-28 & 1260 \\
+2019 & 2013-12-27 & 2018-12-28 & 1260 \\
+2020 & 2014-12-29 & 2019-12-30 & 1260 \\
+2021 & 2015-12-30 & 2020-12-30 & 1260 \\
+2022 & 2016-12-29 & 2021-12-30 & 1260 \\
+2023 & 2017-12-28 & 2022-12-29 & 1260 \\
+2024 & 2018-12-27 & 2023-12-28 & 1260 \\
+2025 & 2019-12-27 & 2024-12-30 & 1260 \\
+\bottomrule\end{tabular}\end{table}
+
+\section{Model Architectures}
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{models_v2}\caption{Model computation graph. All branches share the same causal window and annual split.}\label{fig:models}\end{figure}
+
+\subsection{LSTM}
+The LSTM reads the 20-session sequence and maintains a 24-dimensional recurrent state. A linear head maps the final state to one return per asset. The compact model can be refitted for every annual fold without a GPU.
+
+Mean squared error on percentage-return targets is optimized with Adam. Gradient clipping limits update size. The model restarts from a fixed initialization seed at each annual boundary; no random train-test split is used.
+
+The training objective does not maximize a backtest Sharpe ratio. Forecast quality and portfolio utility are evaluated separately. A plausible numerical forecast can still fail to provide a useful net trading signal.
+
+A single architecture and seed do not exhaust recurrent forecasting. Failure here is not proof that all financial machine learning is impossible. Near-zero error improvement over a zero forecast is also insufficient evidence of an investment edge.
+\subsection{Temporal attention}
+The Transformer embeds each daily return vector into 24 dimensions. A learned positional tensor gives order to the twenty sessions. A single encoder uses four attention heads and a 48-dimensional feed-forward sublayer. The final temporal token projects to asset returns.
+
+Attention only sees the historical input window. Bidirectional attention within that window is compatible with causal prediction because every token precedes the cutoff. No target or later price token is available.
+
+The inherited block was just a dense projection. This architecture can learn interactions among historical sessions. A behavior test changes an early sequence token and checks that the final prediction changes.
+
+Attention weights are not treated as causal explanations of investment performance. Allocation is explained through measured forecast skill, exposure and cost controls rather than a visually appealing attention map.
+\subsection{Ridge and zero-return controls}
+Ridge regression is a cheaper, regularized forecasting comparator. It maps the same standardized lagged returns to the same targets with penalty 100. It receives a flattened input and uses the same annual training folds.
+
+The zero-return forecast is a separate noise benchmark. Daily returns have low signal-to-noise ratios. A complex model can fit training variation while increasing held-out error relative to zero. The reliability gate explicitly checks this.
+
+Ridge is also in the ensemble. Poor Ridge forecasts can degrade the combined prediction; averaging model names does not guarantee error diversification. Equal weighting, inverse volatility and momentum provide economic controls.
+
+Ridge and neural portfolios share the inverse-volatility prior and bounded exponential tilt. This avoids comparing a model change with a completely different construction rule.
+\subsection{Ensemble}
+The point ensemble averages Ridge, LSTM and Transformer forecasts. Equal model weights avoid another fitted stacking layer and make the rule reproducible. No model is weighted using its performance in the current test year.
+
+Prediction errors become available only after the associated return is realized. Prior errors feed the rolling reliability score and empirical uncertainty widths. During initial calibration, reliability is zero and the error width is conservatively fixed.
+
+The ensemble is not a probabilistic win model. It produces point forecasts. Interval width describes recent realized error and sign accuracy describes sign agreement. Neither is presented as the probability of a positive net trade.
+
+The useful architectural property is the ability to reject a weak forecast. The portfolio retains an interpretable risk allocation backbone instead of requiring a machine-learning trade at every review.
+
+\section{Experiment 1: Out-of-Sample Forecast Quality}
+\begin{table}[H]\centering\small\caption{Out-of-sample forecast quality, 3,017 sessions $\times$ 11 assets.}\label{tab:fq}
+\begin{tabular}{lrrr}\toprule
+\textbf{Model} & \textbf{RMSE} & \textbf{vs.\ zero} & \textbf{Dir. accuracy} \\ \midrule
+Ridge & 0.01755 & +8.39\% & 50.5\% \\
+LSTM & 0.01619 & -0.01\% & 51.8\% \\
+Transformer & 0.01624 & +0.28\% & 50.7\% \\
+Zero forecast & 0.01619 & +0.00\% & -- \\
+\bottomrule\end{tabular}\end{table}
+RMSE is measured in daily return units across test dates and assets. Directional accuracy measures forecast and outcome sign agreement. It does not measure net trade profitability.
+
+The zero forecast is competitive. LSTM error is near that baseline, while the ensemble does not demonstrate enough stable improvement to activate meaningful alpha conviction.
+
+An unshrunk forecast can produce turnover and a convincing visual narrative without improving a decision. The reliability layer makes weak evidence visible and limits its economic weight.
+
+The findings apply to these compact architectures, features and training choices. They do not reject every financial prediction model, nor imply that a larger model would fix the problem.
+
+\subsection{Prediction intervals and reliability}
+For each asset, the trailing 80th percentile of absolute ensemble errors defines a symmetric interval width. The daily coverage diagnostic records the fraction of realized asset returns falling inside the corresponding intervals.
+
+Calibration uses at most 252 prior sessions and excludes outcomes unavailable at the cutoff. Before sixty calibration observations exist, the width is fixed at a 3\% daily return.
+
+These are empirical intervals, not a theorem-backed adaptive conformal implementation. Dependence and changing volatility can undermine simple coverage interpretations. The terminal therefore displays observed coverage alongside nominal 80\%.
+
+Normalized interval width also influences total equity exposure. This is a risk heuristic. A coverage miss is a monitoring observation, not proof that a trade will lose or that cash is optimal.
+\begin{figure}[H]\centering\includegraphics[width=0.8\textwidth]{coverage}\caption{Rolling empirical coverage of the forecast intervals.}\label{fig:coverage}\end{figure}
+Reliability is max(0, 1 - ensemble MSE / zero-forecast MSE), using only previously realized outcomes. Negative raw skill becomes zero. The forecast tilt increases only when the ensemble has smaller historical error than zero.
+
+This is an abstention rule rather than a formal significance test. A positive skill estimate can still be noise or fail after trading costs. At zero reliability, the risky allocation returns to its inverse-volatility prior.
+
+Average reliability is 0.000182 and the observed maximum is 0.006500. The tilt is suppressed on most dates. This explains why the gate and matched inverse-volatility control produce nearly the same result.
+
+The finding is not strong neural alpha. It is a system recognizing weak evidence and limiting its influence. Extensions should demonstrate repeatable skill against both the noise baseline and economic controls.
+\begin{insightbox}[Verdict on RQ1]
+H0 is not rejected: no model beats the zero forecast by more than a rounding error, and mean reliability is about 0.0002. The forecasts are weak, so the portfolio must decide how much of a weak signal is worth trading.
+\end{insightbox}
+\section{Forecast Accuracy by Year}
+\begin{table}[H]\centering\footnotesize\caption{Directional accuracy by model and year, and ensemble RMSE relative to a zero forecast.}\label{tab:fyear}
+\begin{tabular}{lrrrrr}\toprule
+\textbf{Year} & \textbf{Ridge} & \textbf{LSTM} & \textbf{Transformer} & \textbf{Ensemble} & \textbf{Ens. RMSE vs zero} \\ \midrule
+2014 & 49.9\% & 51.2\% & 49.7\% & 49.6\% & +1.80\% \\
+2015 & 48.6\% & 47.8\% & 47.0\% & 48.5\% & +1.60\% \\
+2016 & 50.8\% & 52.1\% & 48.9\% & 50.2\% & +0.80\% \\
+2017 & 48.7\% & 53.1\% & 51.4\% & 50.9\% & +0.77\% \\
+2018 & 51.2\% & 51.2\% & 49.8\% & 50.1\% & +0.14\% \\
+2019 & 49.8\% & 53.9\% & 50.4\% & 49.8\% & +1.19\% \\
+2020 & 50.5\% & 50.9\% & 50.4\% & 50.4\% & +0.13\% \\
+2021 & 52.2\% & 51.5\% & 52.0\% & 52.2\% & +1.24\% \\
+2022 & 50.1\% & 48.1\% & 50.6\% & 49.7\% & +1.27\% \\
+2023 & 49.7\% & 52.7\% & 50.9\% & 49.8\% & +1.20\% \\
+2024 & 51.5\% & 55.0\% & 54.4\% & 52.4\% & +0.52\% \\
+2025 & 50.3\% & 53.9\% & 52.1\% & 51.3\% & +0.62\% \\
+\bottomrule\end{tabular}\end{table}
+No model is consistently above 52\% in any year, and the ensemble never beats the zero forecast in RMSE by a material margin. Year-to-year variation in accuracy is of the same order as the differences between models, which is why the project averages the models instead of selecting a single one.

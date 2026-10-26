@@ -1,0 +1,99 @@
+{
+  "as_of": "2025-12-30",
+  "snapshot_type": "Historical holdings and forecast monitoring; not a new order",
+  "last_scheduled_rebalance": "2025-12-10",
+  "status": "HISTORICAL_REVIEW_ONLY",
+  "feature_cutoff": "2025-12-26",
+  "proxy_fill": "2025-12-29",
+  "model_fit_end": "2024-12-30",
+  "source_snapshot_end": "2025-12-30",
+  "equity_exposure": 0.5835664583464018,
+  "cash": 0.4164335416535977,
+  "forecast_reliability": 0.0,
+  "uncertainty_gate": 0.614119291305542,
+  "decision_reason": "Forecast tilt shrinks to zero when trailing ensemble MSE is no better than a zero-return forecast. Cash exposure responds to realized forecast uncertainty.",
+  "evidence": {
+    "risk_matched_alpha": "Not established",
+    "prospective_validation": false,
+    "timestamp_verified_news": false
+  },
+  "assets": [
+    {
+      "asset": "AAPL",
+      "weight": 0.0424550757838632,
+      "forecast_daily_return": 0.0007786347414366901,
+      "illustrative_notional_per_100k": 4245.507578386319
+    },
+    {
+      "asset": "MSFT",
+      "weight": 0.0512712882830241,
+      "forecast_daily_return": -0.0008586365729570389,
+      "illustrative_notional_per_100k": 5127.1288283024105
+    },
+    {
+      "asset": "AMZN",
+      "weight": 0.0379506951961568,
+      "forecast_daily_return": 0.005643789190798998,
+      "illustrative_notional_per_100k": 3795.06951961568
+    },
+    {
+      "asset": "GOOGL",
+      "weight": 0.0483024509834917,
+      "forecast_daily_return": 0.0016112866578623652,
+      "illustrative_notional_per_100k": 4830.24509834917
+    },
+    {
+      "asset": "JPM",
+      "weight": 0.0545899463042117,
+      "forecast_daily_return": -0.0044588372111320496,
+      "illustrative_notional_per_100k": 5458.99463042117
+    },
+    {
+      "asset": "JNJ",
+      "weight": 0.0735727548208682,
+      "forecast_daily_return": -0.002348107984289527,
+      "illustrative_notional_per_100k": 7357.2754820868195
+    },
+    {
+      "asset": "PG",
+      "weight": 0.0658630298385896,
+      "forecast_daily_return": -0.002258394844830036,
+      "illustrative_notional_per_100k": 6586.30298385896
+    },
+    {
+      "asset": "XOM",
+      "weight": 0.0569127510709189,
+      "forecast_daily_return": -0.0025095127057284117,
+      "illustrative_notional_per_100k": 5691.27510709189
+    },
+    {
+      "asset": "CVX",
+      "weight": 0.0522498486268331,
+      "forecast_daily_return": -0.005335869733244181,
+      "illustrative_notional_per_100k": 5224.98486268331
+    },
+    {
+      "asset": "WMT",
+      "weight": 0.0551077120959885,
+      "forecast_daily_return": -0.00151069276034832,
+      "illustrative_notional_per_100k": 5510.77120959885
+    },
+    {
+      "asset": "IBM",
+      "weight": 0.0452909053424559,
+      "forecast_daily_return": -0.0006409469642676413,
+      "illustrative_notional_per_100k": 4529.09053424559
+    }
+  ],
+  "hypothetical_stress_pnl": {
+    "Equity gap -10%": -0.05835664583464017,
+    "Technology shock -20%": -0.06296888525566885,
+    "Energy shock -25%": -0.0415227656838975
+  },
+  "artifact_sha256": {
+    "ledger.csv": "d3ac7aa01020f0863cb497b9543e4aa72cb65d4110a83b8cb4d4b48150cb8554",
+    "weights.csv": "09dc614d10b6869e0b9b1522c3ac95cd0b4997b4aa950bf97a7649aafc1624af",
+    "lineage.csv": "a368f43b0a881ef9a7b545085bafd2794c2343e881f8926e867be373851ef9c3",
+    "forecasts.npz": "d0dbbc4d4d69b5d793890c40f7914e8a12441a135956bd85acee03b4beaefcc5"
+  }
+}

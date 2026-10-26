@@ -1,0 +1,39 @@
+\chapter{The Neural Alpha Research Terminal}\label{ch:terminal}
+\section{Purpose}
+The Streamlit terminal turns the engine into an analyst tool. It reads only saved, dated artifacts, so it opens without training or data download, and every number it shows comes from the same ledger and metrics function as this report.
+
+\section{Workspaces}
+\begin{table}[H]\centering\small\caption{The six workspaces of the terminal.}\label{tab:workspaces}
+\begin{tabularx}{\textwidth}{lXX}\toprule
+\textbf{Workspace} & \textbf{Question answered} & \textbf{Main content}\\\midrule
+Overview & What is the verdict? & KPI tiles, wealth, drawdown, return--risk map, calendar heatmap\\
+Allocation desk & What trades does a mandate imply? & Mandate controls, proposed trades, fees, sector caps, variance contribution, stress, objective waterfall, certificate\\
+Conviction lab & Which forecasts clear the hurdle? & Live hurdle map, audit, gated policy, restraint frontier\\
+Mathematics & What exactly is computed? & Every equation with its purpose and a definition of every symbol\\
+Models \& architecture & How is it built, how good are forecasts? & Pipeline inspector linked to source files, accuracy, reliability, lineage\\
+Evidence \& risk & What do matched experiments show? & Experiments, intervals, sweeps, cost stress, correlation, downloads\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Analyst Workflow and Decision Certificate}
+The allocation desk reviews any recorded session. The analyst inspects weights, cash and illustrative dollar notionals for a selected NAV. These are historical portfolio reviews, not current recommendations or broker orders.
+
+The JSON passport records snapshot date, information cutoff, model fit end, reliability, exposure, holdings, shocks and supporting file hashes. It also records the absence of prospective validation and timestamp-verified sentiment.
+
+A committee can distinguish a model signal from policy risk management. Zero reliability explains a defensive position as an inverse-volatility prior with reduced exposure, not a high-confidence neural trade.
+
+Institutional use needs independent data reconciliation, point-in-time selection, raw-price orders, liquidity and tax modeling, immutable run packaging, broader robustness and forward observation. The present role is transparent research and portfolio review.
+\begin{definitionbox}[Decision certificate fields]
+Return date; information cutoff; proxy-fill date; NAV; mandate (volatility ceiling, asset and sector caps, $\kappa$, cost); solver minimum slack, iterations and objective improvement over a feasible anchor; every position with current and proposed weight, trade and fee; status \emph{hypothetical historical proposal}.
+\end{definitionbox}
+\section{Industry Relevance}
+Portfolio managers can test a mandate and a cost assumption before it is live. Risk and compliance teams obtain constraint slack, sector exposure and stress losses with a dated, reproducible record. Quantitative researchers obtain a matched-control harness that shows whether a model adds value beyond risk control and cost restraint. The terminal does not provide live execution, liquidity capacity or broker connectivity.
+
+\section{Software Architecture}
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{architecture_v2}\caption{Implemented system architecture. Evidence and analyst stages consume the same dated artifacts.}\label{fig:arch}\end{figure}
+The engine writes dated prices, model checkpoints, forecasts, lineage, daily ledgers, weights and summary metrics. Separate analysis, passport, dashboard and document scripts consume that evidence.
+
+The market snapshot is local. Reproduction does not require credentials, a live API or the sibling reference repository. Supplying another source directory changes the experiment and source manifest.
+
+CPU training uses two threads and fixed initialization. Exact numerical identity across operating systems and numerical libraries is not guaranteed. The run environment is recorded for auditability.
+
+Tests cover budgets, caps, accounting, feature alignment, sequence dependence and train/test chronology. Streamlit checks exercise every workspace. PDF verification checks counts and rendered pages.

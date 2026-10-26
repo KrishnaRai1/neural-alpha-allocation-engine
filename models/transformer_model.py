@@ -1,12 +1,5 @@
-import tensorflow as tf
-from tensorflow.keras.layers import Dense
+"""Genuine multi-head attention encoder used by the research pipeline."""
+from research.engine import SequenceNet
 
-class TransformerBlock(tf.keras.layers.Layer):
-
-    def __init__(self, embed_dim):
-        super().__init__()
-
-        self.dense = Dense(embed_dim)
-
-    def call(self, inputs):
-        return self.dense(inputs)
+def build_transformer_model(input_shape):
+    return SequenceNet(input_shape[-1], 'Transformer')
