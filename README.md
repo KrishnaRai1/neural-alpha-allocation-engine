@@ -4,6 +4,10 @@ BTP II research and portfolio-review terminal for IIT Kharagpur, Spring Semester
 
 The project connects causal neural forecasts to a constrained rebalance decision. An analyst can change a mandate, inspect proposed trades and risk contributions, compare stress losses, and export a dated decision certificate. A matched replay tests whether forecast-driven positions justify their risk and costs.
 
+## Live dashboard
+
+https://neural-alpha-allocation-engine-jussebnez5xff9tmpj2q9b.streamlit.app
+
 ## Start the terminal
 
 ```powershell
