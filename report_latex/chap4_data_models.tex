@@ -71,7 +71,7 @@ The first test year is 2014. At each year boundary, models are rebuilt using up 
 
 The recipe uses seed 42, twelve epochs, Adam learning rate 0.001, batch size 128, weight decay 0.01 and gradient clipping at 1.0. These choices permit CPU reproduction; they are not claimed to be optimal.
 
-The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No sealed test, nested hyperparameter search or prospective validation is claimed. Ten seeds are compared separately in the luck audit.
+The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No nested hyperparameter search is claimed. Ten seeds and one locked test on 2026 data are reported separately in the luck audit.
 Figure~\ref{fig:walk} shows the schedule. Each bar of training data ends before its test year begins.
 \begin{figure}[H]\centering\DiagramWalkForward\caption{Annual walk-forward schedule. Every test year is forecast by models fitted only on earlier sessions; Table~\ref{tab:lineage} gives the exact dates.}\label{fig:walk}\end{figure}
 \begin{table}[H]\centering\footnotesize\caption[{Annual training lineage}]{Annual training lineage. Each test year uses only earlier matured targets.}\label{tab:lineage}

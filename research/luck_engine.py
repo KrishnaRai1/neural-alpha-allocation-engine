@@ -143,7 +143,7 @@ def training_rows(years, year, horizon, window=1260):
     return np.arange(max(0, test[0] - horizon))[-window:], test
 
 
-def train_forecasts(seed, horizon, epochs=12, results=RESULTS):
+def train_forecasts(seed, horizon, epochs=12, results=RESULTS, test_years=range(2014, 2026)):
     """Annual walk-forward Ridge + LSTM + Transformer mean; same recipe as the archive.
 
     21-session targets are divided by sqrt(21) while fitting, so the loss has the
@@ -164,7 +164,7 @@ def train_forecasts(seed, horizon, epochs=12, results=RESULTS):
     scale = 100 / np.sqrt(horizon)
     target_all = (forward_sum(y, horizon) * scale).astype('float32')
     parts = {m: np.full((len(y), n), np.nan) for m in ('Ridge', 'LSTM', 'Transformer')}
-    for year in range(2014, 2026):
+    for year in test_years:
         train, test = training_rows(years, year, horizon)
         scaler = StandardScaler().fit(x[train].reshape(-1, n))
         xt = scaler.transform(x[train].reshape(-1, n)).reshape(-1, 20, n).astype('float32')

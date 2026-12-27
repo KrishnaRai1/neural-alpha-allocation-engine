@@ -1,0 +1,16 @@
+{
+  "locked_at": "2026-12-27T15:09:51",
+  "sha256": {
+    "research/luck_engine.py": "196eeb0ec0fdeb80a533e6aec139830ffe9b7366bea9e8127016888479604251",
+    "research/growth.py": "d355d5a3655f1587376aad55cdd3c0f3ba42e9c225b43a2eaeb15d39207d807d",
+    "research/engine.py": "3f808c7920a72f5208a1291966ad4d81b2d3d5f5fdb12759653ffac490b445d3",
+    "optimization/growth_allocator.py": "8b81bd19cc105196c872dcbcb0fa093f9c1dabb538e2d9bb27f647b1a8b6aced",
+    "optimization/robust_allocator.py": "1f2f5818bd9e97ff746002f86c783ecadfc6fae7f5fb15f1257cc97e47c496e9",
+    "optimization/hurdle.py": "c0fffba664a6ca0f5ecfc851a00a5e71e35cb94a24ae94c3fb39181d5c4f14e6",
+    "analytics/performance_metrics.py": "55b063868b3346b4a9c0942524026b2e00f3dbe7fc072c084a7e58cb6e0bff90",
+    "scripts/test_2026.py": "f3e85a7634ec4ed8c617b285639ae6d12b815671b6a2e37e2c9bb1ffb3cc9726",
+    "results/prices.csv": "35478057fe9e5b8baa81e48a381a10c6d317b4c407af3bcd5e04d090a7f84621",
+    "results/forecasts.npz": "d0dbbc4d4d69b5d793890c40f7914e8a12441a135956bd85acee03b4beaefcc5",
+    "results/luck/forecasts_by_seed.npz": "f72c0c1b2144cfd9ecb097e444adb27401378fb8fcdd50a08fa5ba8d87dd47c8"
+  }
+}

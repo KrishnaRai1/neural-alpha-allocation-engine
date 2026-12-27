@@ -70,7 +70,24 @@ $p$: equal split. $\varphi$: price of moving away from it. $\tilde\mu_t$: yearly
 \bottomrule\end{tabular}\end{table}
 \begin{figure}[H]\centering\includegraphics[width=0.98\textwidth]{luck_profit}\caption{Profit engine, equal split and main policy: value of one dollar (left) and return by period (right).}\label{fig:luckprofit}\end{figure}
 
+\section{A Locked Test on 2026}\label{sec:test2026}
+Every year up to 2025 had been seen while this work was done, so none of them is a fresh test of the final design. A fresh one was therefore run on 2026. The plan, code and settings were locked with file fingerprints before any 2026 price was downloaded. The script was first rehearsed by treating 2025 as unknown, and it matched the archive to within $10^{-6}$. The test was then run once, on the 247 sessions from 2 January to 24 December 2026. The 2026 models train only on outcomes that were complete before the first 2026 session.
+\begin{table}[H]\centering\footnotesize\caption[{Locked test on 2026, average of 21 calendars, after costs.}]{Locked test on 2026, average of 21 calendars, after costs.}\label{tab:test2026}
+\begin{tabular}{lrrrrr}\toprule
+\textbf{Policy} & \textbf{Return} & \textbf{Range} & \textbf{Sharpe} & \textbf{Worst fall} & \textbf{Ahead of equal split} \\ \midrule
+21-day models & \textbf{20.69\%} & 13.4\%--32.2\% & 1.73 & -11.2\% & 11 of 21 \\
+Equal split & \textbf{19.63\%} & 19.0\%--20.7\% & 1.52 & -8.6\% & -- \\
+No predictions & \textbf{18.17\%} & 17.5\%--19.3\% & 1.66 & -8.1\% & 0 of 21 \\
+Main policy ($\kappa$=0.5) & \textbf{15.47\%} & 6.6\%--27.7\% & 1.28 & -11.3\% & 5 of 21 \\
+Profit engine & \textbf{14.53\%} & 5.9\%--29.9\% & 0.96 & -13.7\% & 5 of 21 \\
+Profit engine + trust meter & \textbf{11.16\%} & 5.5\%--23.8\% & 0.80 & -13.5\% & 1 of 21 \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.98\textwidth]{luck_2026}\caption{The locked 2026 test: profit engine against equal split (left) and all policies (right).}\label{fig:fig2026}\end{figure}
+
+The profit engine did not beat the equal split. It was ahead on 1 of 21 calendars. Trust stayed low, between 0.05 and 0.23 as a quarterly average, and the engine held little of Chevron, Johnson \& Johnson and Procter \& Gamble, which rose 43\%, 27\% and 27\%. The 21-day models under the robust optimizer had the highest return, but they were ahead on only 11 of 21 calendars, which is close to a coin toss.
+
+With 2026 included, the engine averages 19.1\% a year against 17.3\% for the equal split. From 2022 onward it averages 13.4\% against 18.0\%.
 \begin{insightbox}[Verdict on RQ6 and RQ7]
-RQ6: the review day matters far more than the seed, and one published backtest can flatter a strategy by more than a percentage point a year. RQ7: over the full period the profit engine earned 19.81\% a year against 17.15\%, and more than twice the main policy. It also took more risk, its Sharpe ratio is slightly lower, and it trailed the equal split on all 21 calendars after 2021. The interval for its lead, [-1.56\%, 7.07\%], includes zero. The gain is real in this archive but is not proven skill.
+RQ6: the review day matters far more than the seed, and one published backtest can flatter a strategy by more than a percentage point a year. RQ7: on 2014--2025 the profit engine earned 19.81\% a year against 17.15\%, with more risk, and the interval for its lead, [-1.56\%, 7.07\%], includes zero. It trailed the equal split on all 21 calendars in 2022--2025 and on 20 of 21 in the locked 2026 test. The early gain did not last, so it is not evidence of skill.
 \end{insightbox}
 The 21 calendars share one market history and the 11 stocks were chosen in hindsight. Averaging removes timing luck; it does not remove either of these limits.

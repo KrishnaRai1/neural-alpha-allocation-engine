@@ -4,8 +4,8 @@
 \begin{tabularx}{\textwidth}{lXX}\toprule
 \textbf{Area} & \textbf{Limitation} & \textbf{Next experiment}\\\midrule
 Universe & Eleven surviving large caps chosen in hindsight & Point-in-time universe with delistings\\
-Design & Retrospective; 21 start days and ten seeds, but only one market history & Sealed forward test on 2026 data\\
-Profit engine & Settings chosen on 2014--2021; trust meter added after 2022--2025 was seen & Freeze it and score it on new data\\
+Design & Mostly retrospective; 21 start days and ten seeds, but only one market history & Repeat the locked test every year\\
+Profit engine & Led only until 2021 and lost the locked 2026 test & Longer locked tests on other markets\\
 Uncertainty & Heuristic radius, no coverage guarantee & Adaptive conformal uncertainty sets \cite{gibbs2021}\\
 Execution & Adjusted-close proxy fills, proportional costs & Liquidity, impact and capacity models\\\bottomrule
 \end{tabularx}\end{table}
@@ -18,7 +18,7 @@ Data limitations include surviving-universe selection, one country, revised adju
 \item \textbf{Magnitude misleads.} Forecasts that clear their alpha hurdle were less reliable (high$-$low -0.18\%, CI [-0.33\%, -0.03\%]). Scaling positions by forecast size is risky.
 \item \textbf{The daily models did not add return.} On one calendar the gap to the zero-alpha control was inconclusive (CI [-3.54\%, 1.89\%]). Averaged over 21 calendars it is negative (CI [-3.37\%, -1.40\%]), and the gated policy (9.13\%) does not close it.
 \item \textbf{One backtest can mislead.} The rebalance day alone moves the main policy's return between 5.86\% and 11.73\%; the neural seed hardly matters.
-\item \textbf{More return is possible, but not yet proven.} The profit engine averages 19.81\% against 17.15\% for an equal split, with deeper falls, and it trailed after 2022. The terminal and the luck screen make every one of these decisions inspectable.
+\item \textbf{More return is possible, but not yet proven.} The profit engine averages 19.81\% against 17.15\% for an equal split on 2014--2025, with deeper falls, but it lost the locked 2026 test (11.16\% against 19.63\%). The terminal and the luck screen make every one of these decisions inspectable.
 \end{enumerate}
 \begin{insightbox}[Concluding remark]
 The work of this project is not a claim of alpha. It is a disciplined decision engine, a new diagnostic for when a forecast is worth trading, and an honest decomposition showing which parts of a neural portfolio actually help.

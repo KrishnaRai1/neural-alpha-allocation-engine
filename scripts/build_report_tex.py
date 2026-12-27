@@ -16,6 +16,7 @@ aud=pd.read_csv(R/'conviction_audit.csv');sens=pd.read_csv(R/'sensitivity.csv');
 lineage=pd.read_csv(R/'lineage.csv');orig=pd.read_csv(R/'summary.csv')
 g,b,rc,nu,hu,c50=(full.loc[k] for k in ['Conviction-gated','Robust allocation','Risk-only control','No uncertainty','High uncertainty','Robust 50bp'])
 LK=pd.read_csv(R/'luck/summary.csv').set_index('key');LS=pd.read_csv(R/'luck/starts.csv');LE=json.loads((R/'luck/evidence.json').read_text(encoding='utf-8'));LP=LE['profit']['guarded']
+N26=pd.read_csv(R/'test_2026/summary.csv').set_index('key');X26=json.loads((R/'test_2026/context.json').read_text())
 lo,hi=ev['hi_minus_lo_ci95_63session_blocks'];blo,bhi=rev['paired_block_95_ci']
 P=lambda x:f'{x*100:.2f}\\%';P1=lambda x:f'{x*100:.1f}\\%'
 lk=lambda k,c='mean_cagr':P(LK.loc[k,c])
@@ -164,7 +165,7 @@ Forecast skill is weak: the best directional accuracy is 51.8\% and no model bea
 
 The novel element is an \emph{alpha hurdle} $h_i=12c+\kappa q_i$, derived from the optimizer's first-order condition, and a \emph{conviction ratio} measuring how far a forecast clears it. A conviction audit over 32,296 asset-date forecasts finds that higher-conviction forecasts were \emph{less} reliable (high-minus-low 21-session outcome <<d>>, 95\% interval [<<lo>>, <<hi>>]). A conviction-gated policy that trades only forecasts clearing the hurdle earns <<g>> net CAGR (Sharpe <<gs>>) with lower turnover, but its gain is not monotonic in the threshold. A seven-workspace Streamlit terminal turns the engine into an analyst tool that exports a dated decision certificate for every proposal.
 
-A final audit asks how much of these numbers is luck. The same strategy is replayed on all 21 possible rebalance days and with ten neural seeds. The published <<b>> was a favourable day: the average over the 21 days is <<k05>>, against <<ctl>> without predictions. The saving in turnover survives on every day. Models trained for the 21-day decision horizon and a \emph{trust meter}, which scales each forecast by its own recent record, then drive a fully invested \emph{profit engine}. It averages <<gd>> a year against <<eq>> for an equal split, but all of its lead was earned before 2022 and its 95\% interval <<gci>> includes zero, so it is reported as a higher-return, higher-risk design and not as proven skill.
+A final audit asks how much of these numbers is luck. The same strategy is replayed on all 21 possible rebalance days and with ten neural seeds. The published <<b>> was a favourable day: the average over the 21 days is <<k05>>, against <<ctl>> without predictions. The saving in turnover survives on every day. Models trained for the 21-day decision horizon and a \emph{trust meter}, which scales each forecast by its own recent record, then drive a fully invested \emph{profit engine}. It averages <<gd>> a year against <<eq>> for an equal split, but all of its lead was earned before 2022 and its 95\% interval <<gci>> includes zero. In a locked test on 2026 prices, run once after everything was fixed, it earned <<g26>> against <<e26>>, so the earlier lead is not evidence of lasting skill.
 
 \vspace{0.3cm}
 \begin{center}
@@ -222,7 +223,7 @@ $\rho_t$ & Forecast reliability versus a zero forecast\\
 $\theta_t$ & Trust meter: how far past forecasts could be believed, 0 to 1\\
 $p,\ \varphi$ & Equal-split portfolio and its tracking weight (profit engine)\\
 \end{tabular}\par\endgroup
-''',rc=P(rc.cagr),b=P(b.cagr),blo=P(blo),bhi=P(bhi),d=P(ev['hi_minus_lo_mean_21d']),lo=P(lo),hi=P(hi),g=P(g.cagr),gs=f'{g.sharpe:.2f}',k05=lk('k05'),ctl=lk('control'),gd=lk('guarded'),eq=lk('equal'),gci=LCI('guarded'))
+''',rc=P(rc.cagr),b=P(b.cagr),blo=P(blo),bhi=P(bhi),d=P(ev['hi_minus_lo_mean_21d']),lo=P(lo),hi=P(hi),g=P(g.cagr),gs=f'{g.sharpe:.2f}',k05=lk('k05'),ctl=lk('control'),gd=lk('guarded'),eq=lk('equal'),gci=LCI('guarded'),g26=P(N26.mean_return['guarded']),e26=P(N26.mean_return['equal']))
 (OUT/'frontmatter.tex').write_text(front,encoding='utf-8')
 
 # --------------------------------------------------------------------------- chapter 1
@@ -256,7 +257,7 @@ RQ1--RQ6 use fixed settings, with no hyperparameter search on the out-of-sample 
 \item Six matched experiments separating uncertainty, alpha, cost and conviction effects, with dependence-aware inference.
 \item \textbf{New:} the alpha hurdle and conviction ratio, derived from the optimizer's optimality condition, and an empirical audit showing that forecast magnitude is overconfident (Chapter~\ref{ch:conviction}).
 \item \textbf{New:} a conviction-gated policy and threshold sweep, reported with its non-monotonic behaviour.
-\item \textbf{New:} a luck audit that replays every policy on all 21 rebalance days and ten seeds, a trust meter, and a profit engine built on them (Chapter~\ref{ch:luck}).
+\item \textbf{New:} a luck audit that replays every policy on all 21 rebalance days and ten seeds, a trust meter, a profit engine built on them, and a locked test on 2026 data (Chapter~\ref{ch:luck}).
 \item A seven-workspace Streamlit research terminal that exports a dated decision certificate for every proposal (Chapter~\ref{ch:terminal}).
 \end{enumerate}
 
@@ -560,7 +561,7 @@ Return date; information cutoff; proxy-fill date; NAV; mandate (volatility ceili
 Portfolio managers can test a mandate and a cost assumption before it is live. Risk and compliance teams obtain constraint slack, sector exposure and stress losses with a dated, reproducible record. Quantitative researchers obtain a matched-control harness that shows whether a model adds value beyond risk control and cost restraint. The terminal does not provide live execution, liquidity capacity or broker connectivity.
 
 \section{Luck and Profit Workspace}\label{sec:luckscreen}
-The seventh workspace, also available as a light stand-alone screen (\texttt{dashboards/luck\_app.py}), presents Chapter~\ref{ch:luck}. It lets the reader choose a policy, see its 21 paths, compare the published result with the average, inspect the seed study and the trust meter, and read the profit engine's results before and after 2022. It also reads saved artifacts only.
+The seventh workspace, also available as a light stand-alone screen (\texttt{dashboards/luck\_app.py}), presents Chapter~\ref{ch:luck}. It lets the reader choose a policy, see its 21 paths, compare the published result with the average, inspect the seed study and the trust meter, and read the profit engine's results before and after 2022 and in the locked 2026 test. It also reads saved artifacts only.
 
 \section{Software Architecture}
 '''+diagram('DiagramArchitecture','Implemented system architecture. Evidence and analyst stages consume the same dated artifacts.','arch')+page_text(31)
@@ -573,8 +574,8 @@ ch9=T(r'''\chapter{Limitations, Future Work and Conclusions}\label{ch:conclusion
 \begin{tabularx}{\textwidth}{lXX}\toprule
 \textbf{Area} & \textbf{Limitation} & \textbf{Next experiment}\\\midrule
 Universe & Eleven surviving large caps chosen in hindsight & Point-in-time universe with delistings\\
-Design & Retrospective; 21 start days and ten seeds, but only one market history & Sealed forward test on 2026 data\\
-Profit engine & Settings chosen on 2014--2021; trust meter added after 2022--2025 was seen & Freeze it and score it on new data\\
+Design & Mostly retrospective; 21 start days and ten seeds, but only one market history & Repeat the locked test every year\\
+Profit engine & Led only until 2021 and lost the locked 2026 test & Longer locked tests on other markets\\
 Uncertainty & Heuristic radius, no coverage guarantee & Adaptive conformal uncertainty sets \cite{gibbs2021}\\
 Execution & Adjusted-close proxy fills, proportional costs & Liquidity, impact and capacity models\\\bottomrule
 \end{tabularx}\end{table}
@@ -585,12 +586,12 @@ Execution & Adjusted-close proxy fills, proportional costs & Liquidity, impact a
 \item \textbf{Magnitude misleads.} Forecasts that clear their alpha hurdle were less reliable (high$-$low <<d>>, CI [<<lo>>, <<hi>>]). Scaling positions by forecast size is risky.
 \item \textbf{The daily models did not add return.} On one calendar the gap to the zero-alpha control was inconclusive (CI [<<blo>>, <<bhi>>]). Averaged over 21 calendars it is negative (CI <<kci>>), and the gated policy (<<gl>>) does not close it.
 \item \textbf{One backtest can mislead.} The rebalance day alone moves the main policy's return between <<kmin>> and <<kmax>>; the neural seed hardly matters.
-\item \textbf{More return is possible, but not yet proven.} The profit engine averages <<gd>> against <<eq>> for an equal split, with deeper falls, and it trailed after 2022. The terminal and the luck screen make every one of these decisions inspectable.
+\item \textbf{More return is possible, but not yet proven.} The profit engine averages <<gd>> against <<eq>> for an equal split on 2014--2025, with deeper falls, but it lost the locked 2026 test (<<g26>> against <<e26>>). The terminal and the luck screen make every one of these decisions inspectable.
 \end{enumerate}
 \begin{insightbox}[Concluding remark]
 The work of this project is not a claim of alpha. It is a disciplined decision engine, a new diagnostic for when a forecast is worth trading, and an honest decomposition showing which parts of a neural portfolio actually help.
 \end{insightbox}
-''',d=P(ev['hi_minus_lo_mean_21d']),lo=P(lo),hi=P(hi),blo=P(blo),bhi=P(bhi),gl=lk('gated'),kci=LCI('k05'),kmin=lk('k05','min_cagr'),kmax=lk('k05','max_cagr'),gd=lk('guarded'),eq=lk('equal'),cmin=P1(LE['turnover_cut_min']),cmax=P1(LE['turnover_cut_max']))
+''',d=P(ev['hi_minus_lo_mean_21d']),lo=P(lo),hi=P(hi),blo=P(blo),bhi=P(bhi),gl=lk('gated'),kci=LCI('k05'),kmin=lk('k05','min_cagr'),kmax=lk('k05','max_cagr'),gd=lk('guarded'),eq=lk('equal'),cmin=P1(LE['turnover_cut_min']),cmax=P1(LE['turnover_cut_max']),g26=P(N26.mean_return['guarded']),e26=P(N26.mean_return['equal']))
 (OUT/'chap9_conclusion.tex').write_text(ch9,encoding='utf-8')
 
 # --------------------------------------------------------------------------- appendices
@@ -617,10 +618,11 @@ python scripts/novelty_research.py     # conviction audit + gated policy
 python scripts/sensitivity.py          # kappa and threshold sweeps
 python scripts/novelty_figures.py      # figures
 python scripts/luck_research.py        # 21 start days, seeds, trust, profit engine
+python scripts/test_2026.py --run      # locked 2026 test (runs once)
 python scripts/luck_figures.py         # luck chapter charts
 python scripts/build_report_tex.py     # this report
 python scripts/build_deck.py           # presentation
-python -m pytest -q                    # 39 tests
+python -m pytest -q                    # 41 tests
 python -m streamlit run dashboards/app.py
 python scripts/open_luck_detector.py   # luck detector screen
 \end{lstlisting}
@@ -774,14 +776,22 @@ $p$: equal split. $\varphi$: price of moving away from it. $\tilde\mu_t$: yearly
 """+table('Profit engine with trust meter against an equal split, average of 21 calendars. Pairs show engine / equal split.','profit','lrrrrr',['Period','Engine','Equal split','Wins','Sharpe','Worst fall'],
   [[n,f"\\textbf{{{P(LP[k]['cagr'])}}}",P(LP[k]['equal_cagr']),f"{LP[k]['wins']} of 21",f"{LP[k]['sharpe']:.2f} / {LP[k]['equal_sharpe']:.2f}",P1(LP[k]['drawdown'])+' / '+P1(LP[k]['equal_drawdown'])] for n,k in [('2014--2021 (chosen on)','development'),('2022--2025 (later years)','holdout'),('2014--2025','full')]],'\\footnotesize\\setlength{\\tabcolsep}{4.5pt}')
 +fig('luck_profit','Profit engine, equal split and main policy: value of one dollar (left) and return by period (right).','luckprofit','0.98\\textwidth')+r"""
+\section{A Locked Test on 2026}\label{sec:test2026}
+Every year up to 2025 had been seen while this work was done, so none of them is a fresh test of the final design. A fresh one was therefore run on 2026. The plan, code and settings were locked with file fingerprints before any 2026 price was downloaded. The script was first rehearsed by treating 2025 as unknown, and it matched the archive to within $10^{-6}$. The test was then run once, on the <<n26>> sessions from 2 January to 24 December 2026. The 2026 models train only on outcomes that were complete before the first 2026 session.
+"""+table('Locked test on 2026, average of 21 calendars, after costs.','test2026','lrrrrr',['Policy','Return','Range','Sharpe','Worst fall','Ahead of equal split'],
+  [[x.policy.replace('κ','$\\kappa$'),f'\\textbf{{{P(x.mean_return)}}}',P1(x.min_return)+'--'+P1(x.max_return),f'{x.sharpe:.2f}',P1(x.worst_fall),'--' if k=='equal' else f'{x.starts_above_equal} of 21'] for k,x in N26.sort_values('mean_return',ascending=False).iterrows()],'\\footnotesize')+fig('luck_2026','The locked 2026 test: profit engine against equal split (left) and all policies (right).','fig2026','0.98\\textwidth')+r"""
+The profit engine did not beat the equal split. It was ahead on <<w26>> of 21 calendars. Trust stayed low, between <<tl>> and <<th>> as a quarterly average, and the engine held little of Chevron, Johnson \& Johnson and Procter \& Gamble, which rose <<cvx>>, <<jnj>> and <<pg>>. The 21-day models under the robust optimizer had the highest return, but they were ahead on only <<h26>> of 21 calendars, which is close to a coin toss.
+
+With 2026 included, the engine averages <<gl26>> a year against <<el26>> for the equal split. From 2022 onward it averages <<gs26>> against <<es26>>.
 \begin{insightbox}[Verdict on RQ6 and RQ7]
-RQ6: the review day matters far more than the seed, and one published backtest can flatter a strategy by more than a percentage point a year. RQ7: over the full period the profit engine earned <<gd>> a year against <<eq>>, and more than twice the main policy. It also took more risk, its Sharpe ratio is slightly lower, and it trailed the equal split on all 21 calendars after 2021. The interval for its lead, <<gci>>, includes zero. The gain is real in this archive but is not proven skill.
+RQ6: the review day matters far more than the seed, and one published backtest can flatter a strategy by more than a percentage point a year. RQ7: on 2014--2025 the profit engine earned <<gd>> a year against <<eq>>, with more risk, and the interval for its lead, <<gci>>, includes zero. It trailed the equal split on all 21 calendars in 2022--2025 and on <<l26>> of 21 in the locked 2026 test. The early gain did not last, so it is not evidence of skill.
 \end{insightbox}
 The 21 calendars share one market history and the 11 stocks were chosen in hindsight. Averaging removes timing luck; it does not remove either of these limits.
 """,s1=lk('k05','start1_cagr'),k05=lk('k05'),luck=f"{LK.loc['k05','luck']*100:.1f}",rank=int(LK.loc['k05','start1_rank']),dmin=f'{end05.min():.2f}',dmax=f'{end05.max():.2f}',
  cmin=P1(LE['turnover_cut_min']),cmax=P1(LE['turnover_cut_max']),cmean=P1(LE['turnover_cut_mean']),kw=LE['k1_beats_k0'],kd=P(LE['k1_minus_k0_mean']),kdci=CI(LE['k1_minus_k0_ci95']),
  w=int(LK.loc['k05','wins_vs_control']),gw=int((by_start.gated>by_start.k05).sum()),ds=PT(SS['1']['start_sd']),dd=PT(SS['1']['seed_sd']),hs=PT(SS['21']['start_sd']),m1=P(SS['1']['mean']),m21=P(SS['21']['mean']),
- t1=lk('trust1'),ctl=lk('control'),nc=LE['profit']['candidates'],uh=P(LE['profit']['growth']['holdout']['cagr']),eh=P(LP['holdout']['equal_cagr']),gd=lk('guarded'),eq=lk('equal'),gci=LCI('guarded'))
+ t1=lk('trust1'),ctl=lk('control'),nc=LE['profit']['candidates'],uh=P(LE['profit']['growth']['holdout']['cagr']),eh=P(LP['holdout']['equal_cagr']),gd=lk('guarded'),eq=lk('equal'),gci=LCI('guarded'),n26=json.loads((R/'test_2026/evidence.json').read_text())['sessions'],w26=int(N26.starts_above_equal['guarded']),l26=21-int(N26.starts_above_equal['guarded']),h26=int(N26.starts_above_equal['h21']),tl=f"{X26['trust_low']:.2f}",th=f"{X26['trust_high']:.2f}",
+ cvx=f"{X26['stocks']['CVX']['return_2026']*100:.0f}\\%",jnj=f"{X26['stocks']['JNJ']['return_2026']*100:.0f}\\%",pg=f"{X26['stocks']['PG']['return_2026']*100:.0f}\\%",gl26=P1(X26['cagr_2014_2026']['engine']),el26=P1(X26['cagr_2014_2026']['equal']),gs26=P1(X26['cagr_2022_2026']['engine']),es26=P1(X26['cagr_2022_2026']['equal']))
 (OUT/'chap7c_luck.tex').write_text(luck,encoding='utf-8')
 
 

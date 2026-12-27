@@ -22,6 +22,24 @@ pct = '{:.1%}'.format
 html = lambda s: st.markdown(s, unsafe_allow_html=True)
 
 
+T26 = R.parent / 'test_2026'
+
+
+def has_2026():
+    return (T26 / 'summary.csv').exists()
+
+
+@st.cache_data
+def load_2026(stamp):
+    z = np.load(T26 / 'paths.npz')
+    return SimpleNamespace(S=pd.read_csv(T26 / 'summary.csv').set_index('key'), ev=json.loads((T26 / 'evidence.json').read_text(encoding='utf-8')),
+        starts=pd.read_csv(T26 / 'starts.csv'), paths={k: z[k] for k in z.files})
+
+
+def data_2026():
+    return load_2026((T26 / 'summary.csv').stat().st_mtime)
+
+
 def available():
     return (R / 'evidence.json').exists()
 
@@ -77,7 +95,7 @@ def luck_views(P):
         fig.update_yaxes(**axis)
         st.plotly_chart(fig, width='stretch', theme=None, key=f'luck_{key}', config={'displayModeBar': False})
 
-    t1, t2, t3, t4, t5 = st.tabs(['21 parallel portfolios', 'Skill or luck', 'Trust meter', 'Profit engine', 'Day or seed'])
+    t1, t2, t3, t4, t6, t5 = st.tabs(['21 parallel portfolios', 'Skill or luck', 'Trust meter', 'Profit engine', '2026 test', 'Day or seed'])
     with t1:
         a, b = st.columns([1, 1])
         order = ['k05', 'k1', 'k0', 'gated', 'h21', 'h21trust', 'guarded', 'growth', 'equal', 'control', 'trust1']
@@ -159,6 +177,25 @@ def luck_views(P):
         show(fig, 430, 'weights', False)
         with st.expander('All 27 settings tried'):
             table(['Signal', 'Doubt κ', 'Caution', 'Return 2014–2021'], [[r.signal, r.kappa, r.tracking, pct(r.dev_cagr) + (' ✓ chosen' if r.chosen else '')] for r in selection.sort_values('dev_cagr', ascending=False).itertuples()])
+    with t6:
+        if has_2026():
+            N = data_2026()
+            Q, day = N.S, pd.to_datetime(N.paths['dates'])
+            g, e = Q.loc['guarded'], Q.loc['equal']
+            say(f"<b>Tested on prices it had never seen.</b> The plan, code and settings were locked before any 2026 price was downloaded. The test ran once, from {day[0]:%d %B} to {day[-1]:%d %B %Y}.")
+            fig = go.Figure()
+            for o in range(21):
+                fig.add_scatter(x=day, y=N.paths['guarded'][o], mode='lines', line=dict(color=P.quiet, width=1), hoverinfo='skip', name='Profit engine, all 21 starts', legendgroup='o', showlegend=o == 0)
+            for k in ('guarded', 'equal'):
+                fig.add_scatter(x=day, y=N.paths[k].mean(axis=0), mode='lines', name=name[k] + ', average', line=dict(color=C[k], width=3, dash=DASH[k]), hovertemplate='%{x|%d %b}<br>$1 became $%{y:.2f}<extra></extra>')
+            fig.update_yaxes(title='Value of $1 during 2026', tickprefix='$')
+            show(fig, 420, 'y2026')
+            order = Q.mean_return.sort_values(ascending=False).index
+            table(['Portfolio', 'Return in 2026', 'Lowest start', 'Highest start', 'Worst fall', 'Starts ahead of equal split'],
+                  [[Q.policy[k], f'<b>{pct(Q.mean_return[k])}</b>', pct(Q.min_return[k]), pct(Q.max_return[k]), pct(Q.worst_fall[k]), '–' if k == 'equal' else f'{Q.starts_above_equal[k]} of 21'] for k in order])
+            say(f"<b>The profit engine did not beat the equal split.</b> It earned {pct(g.mean_return)} against {pct(e.mean_return)}, and was ahead on {int(g.starts_above_equal)} of 21 start days. The lead it built before 2022 did not continue. One year is a short test, but it is the fairest one here.", 'warn')
+        else:
+            st.info('Run python scripts/test_2026.py to create the 2026 results.')
     with t5:
         h = {'1-day models': 1, '21-day models': 21}[st.radio('Models', ['1-day models', '21-day models'], horizontal=True)]
         g = seeds[seeds.horizon == h].pivot(index='seed', columns='start', values='cagr').sort_index()

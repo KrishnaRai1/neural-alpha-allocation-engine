@@ -36,6 +36,7 @@ One backtest can look good by accident, so every policy is replayed on all 21 po
 - Raising κ from 0 to 1 cut trading on all 21 start days, by 38% to 47%.
 - The daily forecasts did not add return: the base policy beat the control on 1 of 21 start days.
 - **The profit engine's lead is not proven.** Its settings were chosen on 2014–2021. On 2022–2025 it earned 14.11% a year against 17.69% for an equal split, and the trust meter was added after those years had been seen. The 95% interval for its full-period lead is [-1.56%, +7.07%].
+- **Locked test on 2026:** the plan, code and settings were fixed before any 2026 price was downloaded, and the test ran once (2 January to 24 December). The profit engine made 11.16% against 19.63% for the equal split and was ahead on 1 of 21 start days. Its earlier lead did not continue. Plan and results: `results/test_2026/`.
 
 Code: `research/luck_engine.py`, `research/growth.py`, `optimization/growth_allocator.py`, `dashboards/luck_lab.py`. A light stand-alone screen opens with `python scripts/open_luck_detector.py`.
 
@@ -81,6 +82,7 @@ python scripts/novelty_figures.py
 python scripts/visuals_v2.py
 python scripts/sensitivity.py
 python scripts/luck_research.py      # 21 start days, seeds, trust meter, profit engine
+python scripts/test_2026.py --run    # locked 2026 test; refuses to run twice
 python scripts/luck_figures.py
 python scripts/build_report_tex.py   # LaTeX report (BTP I template)
 python scripts/build_deck.py         # 17-slide deck
@@ -95,8 +97,8 @@ Source data defaults to `datasets/market`; use `--source PATH` with the engine f
 
 - `docs/Krishna_Rai_BTP2_Presentation.pdf`: 17-slide presentation in the BTP I style, with speaker notes.
 - `docs/Krishna_Rai_BTP2_Presentation.pptx`: editable text/shapes, with embedded research figures.
-- `docs/Krishna_Rai_BTP2_Report.pdf`: 51-page LaTeX report using the BTP I template (source in report_latex/) with architecture, equations, results and annual audit.
-- `docs/Krishna_Rai_BTP2_Presentation_Simple.pptx`: 22-slide presentation in simple words, with the luck and profit results.
+- `docs/Krishna_Rai_BTP2_Report.pdf`: 52-page LaTeX report using the BTP I template (source in report_latex/) with architecture, equations, results and annual audit.
+- `docs/Krishna_Rai_BTP2_Presentation_Simple.pptx`: 23-slide presentation in simple words, with the luck, profit and 2026 results.
 - `optimization/robust_allocator.py`: constrained allocation and decision decomposition.
 - `dashboards/workbench.py`: interactive proposal and architecture inspector.
 - `results/robust_ledger.csv`, `robust_weights.csv`, `robust_decisions.csv`: policy accounting and review records.

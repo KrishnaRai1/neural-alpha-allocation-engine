@@ -92,7 +92,7 @@ add('Return features and target construction',[
 add('Annual walk-forward protocol',[
 'The first test year is 2014. At each year boundary, models are rebuilt using up to 1,260 trailing targets from earlier years. The architecture and training recipe stay fixed. This is calendar walk-forward evaluation with a rolling five-year estimation window.',
 'The recipe uses seed 42, twelve epochs, Adam learning rate 0.001, batch size 128, weight decay 0.01 and gradient clipping at 1.0. These choices permit CPU reproduction; they are not claimed to be optimal.',
-'The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No sealed test, nested hyperparameter search or prospective validation is claimed. Ten seeds are compared separately in the luck audit.'
+'The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No nested hyperparameter search is claimed. Ten seeds and one locked test on 2026 data are reported separately in the luck audit.'
 ],items=[table(['Year','Train start','Train end','Rows'],[[r.test_year,r.train_start,r.train_end,r.train_rows] for r in lineage.itertuples()],font=8)])
 add('LSTM forecasting model',[
 'The LSTM reads the 20-session sequence and maintains a 24-dimensional recurrent state. A linear head maps the final state to one return per asset. The compact model can be refitted for every annual fold without a GPU.',

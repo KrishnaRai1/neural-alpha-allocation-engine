@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
+import matplotlib.dates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -123,6 +124,31 @@ def profit():
     save(fig, 'luck_profit')
 
 
+def test_2026():
+    T = R / 'test_2026'
+    z, s = np.load(T / 'paths.npz'), pd.read_csv(T / 'summary.csv').set_index('key')
+    day = pd.to_datetime(z['dates'])
+    fig, ax = plt.subplots(1, 2, figsize=(6.4, 2.45), width_ratios=[1.2, 1], layout='constrained')
+    a = ax[0]
+    for p in z['guarded']:
+        a.plot(day, p, color='#F3D3C5', lw=.6)
+    a.plot([], [], color='#F3D3C5', lw=1.2, label='Profit engine, all 21 starts')
+    for k, c, n in (('guarded', ORANGE, 'Profit engine, average'), ('equal', GREEN, 'Equal split, average')):
+        a.plot(day, z[k].mean(0), color=c, lw=1.8, label=n)
+    a.set(title='Value of \\$1 during 2026', xlim=(day[0], day[-1]))
+    a.xaxis.set_major_locator(matplotlib.dates.MonthLocator((1, 4, 7, 10)))
+    a.xaxis.set_major_formatter(matplotlib.dates.DateFormatter('%b'))
+    a.legend(frameon=False, fontsize=7, loc='upper left')
+    b, order = ax[1], s.mean_return.sort_values().index
+    names = {'guarded': 'Profit engine\n+ trust meter', 'growth': 'Profit engine', 'equal': 'Equal split', 'h21': '21-day models', 'control': 'No predictions', 'k05': 'Main policy'}
+    b.barh([names[k] for k in order], s.mean_return[order], height=.62, color=[ORANGE if k == 'guarded' else GREEN if k == 'equal' else PALE for k in order])
+    for i, k in enumerate(order):
+        b.text(s.mean_return[k] + .004, i, f'{s.mean_return[k]:.1%}', va='center', fontsize=7.6, fontweight='bold')
+    b.set(title='Return in 2026, average of 21 starts', xlim=(0, .25)); b.xaxis.set_major_formatter(PCT)
+    b.grid(axis='y', visible=False); b.tick_params(axis='y', labelsize=7.4)
+    save(fig, 'luck_2026')
+
+
 if __name__ == '__main__':
-    fan(); strips(); seeds(); trust(); profit()
+    fan(); strips(); seeds(); trust(); profit(); test_2026()
     print('Luck figures written')
