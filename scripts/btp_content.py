@@ -52,7 +52,7 @@ add('Contents',[],section='Front matter');add('Contents and evidence map',[],sec
 add('Research questions and contribution',[
 'Prediction and portfolio decision making are different problems. A small improvement in forecast error need not survive costs, and a smaller drawdown can arise solely from lower market exposure. This study makes those distinctions explicit before judging the usefulness of neural models.',
 'The main hypothesis is that a reliability-dependent forecast tilt adds value beyond a portfolio with the same uncertainty exposure and trading controls. A second hypothesis examines whether uncertainty-aware cash allocation moderates downside. A third asks whether turnover control preserves more value than increasing model complexity.',
-'The distinctive project artifact combines causal neural forecasts, forecast abstention, a risk-matched counterfactual and a decision passport. The ingredients have established precedents [1-5]. The project does not claim that LSTMs, attention, volatility targeting or empirical prediction intervals are themselves novel.'
+'The distinctive project artifact combines causal neural forecasts, forecast abstention, a risk-matched counterfactual and a decision passport. The ingredients have established precedents, reviewed in Chapter 2. The project does not claim that LSTMs, attention, volatility targeting or empirical prediction intervals are themselves novel.'
 ],items=[table(['Question','Evidence'],[['Does alpha add value?','Paired matched-control return differences'],['Does the gate reduce risk?','Drawdown, beta, expected shortfall and cash'],['Is the system reproducible?','Dated lineage, source hashes and fixed seed'],['Can an analyst use it?','Historical review, cost stress and decision passport']])])
 add('Audit of the inherited project',[
 'The inherited dashboard generated random cumulative values and random heatmaps while displaying fixed portfolio returns, market quotations, confidence and model accuracy. Those numbers were not connected to a backtest. The replacement terminal reads dated result artifacts for every performance panel.',
@@ -92,13 +92,13 @@ add('Return features and target construction',[
 add('Annual walk-forward protocol',[
 'The first test year is 2014. At each year boundary, models are rebuilt using up to 1,260 trailing targets from earlier years. The architecture and training recipe stay fixed. This is calendar walk-forward evaluation with a rolling five-year estimation window.',
 'The recipe uses seed 42, twelve epochs, Adam learning rate 0.001, batch size 128, weight decay 0.01 and gradient clipping at 1.0. These choices permit CPU reproduction; they are not claimed to be optimal.',
-'The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No sealed test, nested hyperparameter search, seed sweep or prospective validation is claimed.'
+'The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No sealed test, nested hyperparameter search or prospective validation is claimed. Ten seeds are compared separately in the luck audit.'
 ],items=[table(['Year','Train start','Train end','Rows'],[[r.test_year,r.train_start,r.train_end,r.train_rows] for r in lineage.itertuples()],font=8)])
 add('LSTM forecasting model',[
 'The LSTM reads the 20-session sequence and maintains a 24-dimensional recurrent state. A linear head maps the final state to one return per asset. The compact model can be refitted for every annual fold without a GPU.',
 'Mean squared error on percentage-return targets is optimized with Adam. Gradient clipping limits update size. The model restarts from a fixed initialization seed at each annual boundary; no random train-test split is used.',
 'The training objective does not maximize a backtest Sharpe ratio. Forecast quality and portfolio utility are evaluated separately. A plausible numerical forecast can still fail to provide a useful net trading signal.',
-'A single architecture and seed do not exhaust recurrent forecasting. Failure here is not proof that all financial machine learning is impossible. Near-zero error improvement over a zero forecast is also insufficient evidence of an investment edge.'
+'A single architecture does not exhaust recurrent forecasting. Failure here is not proof that all financial machine learning is impossible. Near-zero error improvement over a zero forecast is also insufficient evidence of an investment edge.'
 ],items=[table(['Component','Specification'],[['Input','20-session standardized return sequence'],['Recurrent layer','One LSTM, hidden size 24'],['Head','Final state to asset-return vector'],['Objective','Mean squared error'],['Training','12 epochs, Adam and gradient clipping']])])
 add('Temporal attention forecasting model',[
 'The Transformer embeds each daily return vector into 24 dimensions. A learned positional tensor gives order to the twenty sessions. A single encoder uses four attention heads and a 48-dimensional feed-forward sublayer. The final temporal token projects to asset returns.',
@@ -182,7 +182,7 @@ add('Ablation of allocation controls',[
 'Risk control can reduce loss and also reduce participation in a recovery. Partial adjustment makes both effects persistent. No variant is declared optimal from this retrospective table.'
 ],items=[result_table(names=['Uncertainty gate','Gate matched inverse','Gate no costs','Gate no vol target','Vol target inverse'])],figure='frontier',caption='Figure 6. Realized return and risk combinations, not an optimized efficient frontier.',section='Measured research results')
 add('Exposure and downside attribution',[
-'Equal weighting is the internal equity factor. Beta is covariance with that portfolio divided by its variance. It is not an S&amp;P 500 beta or a market-neutral alpha regression.',
+'Equal weighting is the internal equity factor. Beta is covariance with that portfolio divided by its variance. It is not an S&P 500 beta or a market-neutral alpha regression.',
 'Average cash quantifies participation. Historical expected shortfall summarizes the worst empirical five percent of daily outcomes. These help distinguish a better forecast from less equity risk.',
 'The gate behaves as a defensive equity allocation. That can serve an investor who values downside moderation, but an appropriately scaled simple comparator is needed before attributing value to neural forecasts.'
 ],items=[table(['Portfolio','Equity beta','Mean cash','Daily ES 95%'],[[r.strategy,f'{r.beta_equal_weight:.3f}',pct(r.mean_cash),pct(r.daily_expected_shortfall_95)] for r in risk.itertuples()])],section='Measured research results')
@@ -216,8 +216,8 @@ add('Analyst workflow and decision passport',[
 add('Limitations and next experiments',[
 'The principal limitation is that useful neural alpha is not established. The reliability score rarely supports a material tilt and the matched simple portfolio is nearly identical. This negative result should be preserved rather than hidden.',
 'Data limitations include surviving-universe selection, one country, revised adjusted prices and no executable quotes. Legacy news is excluded because an investable publication/ingestion timeline has not been established. FinBERT is not an active source of measured returns.',
-'Model limits include one seed, a fixed compact specification, daily targets, a heuristic allocator and empirical intervals without conditional guarantees. This does not establish model-class superiority or impossibility.',
-'Next experiments should be registered before new results: multiple seeds, a point-in-time universe, raw next-open fills, a static matched equity/cash baseline, timestamped sentiment and a frozen prospective paper portfolio.'
+'Model limits include a fixed compact specification, daily targets, a heuristic allocator and empirical intervals without conditional guarantees. This does not establish model-class superiority or impossibility.',
+'Next experiments should be registered before new results: a point-in-time universe, raw next-open fills, a static matched equity/cash baseline, timestamped sentiment and a frozen prospective paper portfolio.'
 ],items=[table(['Priority','Experiment','Evidence required'],[['1','Real fills and point-in-time data','Economics survive realistic timing'],['2','Seeds and windows','Skill is stable across specifications'],['3','Timestamped sentiment','Matched net incremental value'],['4','Frozen forward record','Independent prospective evidence']])])
 add('Conclusion',[
 'The rebuild replaces disconnected predictions and simulated dashboard numbers with a reproducible research system. It implements actual sequence models, a causal clock, explicit costs, holdings drift and a common evidence source for app and documents.',

@@ -10,6 +10,7 @@ import streamlit as st
 from dashboards import theme as T
 from dashboards.workbench import workbench, architecture
 from dashboards.conviction import conviction_lab
+from dashboards import luck_lab as LK
 from dashboards.math_content import MATH, LABELS
 from analytics.performance_metrics import portfolio_metrics as metrics
 ROOT=Path(__file__).resolve().parents[1]; R=ROOT/'results'
@@ -31,8 +32,8 @@ st.sidebar.markdown(
     "<div class='sb-brand-title'>Neural Alpha Terminal</div><div class='sb-brand-sub'>Forecast-to-Decision Allocation</div></div></div>"
     "<div class='sb-status-strip'><div class='sb-live-pill'><span class='sb-pulse-dot'></span><span>Research archive</span></div>"
     "<div class='sb-ver-tag'>BTP II · 2026–27</div></div></div>",unsafe_allow_html=True)
-st.sidebar.markdown("<div class='sb-sec-header'><span>WORKSPACES</span><span class='sb-sec-badge'>6 VIEWS</span></div>",unsafe_allow_html=True)
-NAV={'Overview':'◉  Overview','Allocation desk':'⚖  Allocation Desk','Conviction lab':'🎯  Conviction Lab','Mathematics':'∑  Mathematics','Models':'⚡  Models & Architecture','Evidence':'🔬  Evidence & Risk'}
+st.sidebar.markdown("<div class='sb-sec-header'><span>WORKSPACES</span><span class='sb-sec-badge'>7 VIEWS</span></div>",unsafe_allow_html=True)
+NAV={'Overview':'◉  Overview','Allocation desk':'⚖  Allocation Desk','Conviction lab':'🎯  Conviction Lab','Luck':'🎲  Luck & Profit','Mathematics':'∑  Mathematics','Models':'⚡  Models & Architecture','Evidence':'🔬  Evidence & Risk'}
 page=st.sidebar.radio('Workspace',list(NAV),format_func=NAV.get,label_visibility='collapsed')
 st.sidebar.markdown("<div class='sb-divider'></div>",unsafe_allow_html=True)
 period=st.sidebar.selectbox('Evaluation window',['Full OOS','Development','Retrospective holdout'])
@@ -60,6 +61,9 @@ if page=='Overview':
     st.markdown(T.hero('BTP II · Neural Alpha Allocation Engine','When is a forecast worth trading?','Causal neural forecasts feed a robust, cost-aware optimizer under asset, sector and volatility limits. Every forecast must clear an alpha hurdle before it can move the book, and every result is compared with a matched control.'),unsafe_allow_html=True)
     st.markdown(T.tiles([('Conviction-gated CAGR',f'{g.cagr:.2%}',f'{g.cagr-b.cagr:+.2%} vs robust base',T.SERIES[2]),('Robust base CAGR',f'{b.cagr:.2%}',f'turnover {b.annual_turnover:.1f}× NAV',T.SERIES[0]),('Risk-only control',f'{rc.cagr:.2%}','same optimizer, zero alpha',T.SERIES[1]),('Turnover cut κ 0→1','37.7%','9.32× → 5.81× NAV',T.SERIES[3])]),unsafe_allow_html=True)
     st.markdown(T.callout('warn','<b>Verdict.</b> Uncertainty restraint reliably cuts trading. Larger forecasts were <i>not</i> more reliable, so gating weak ideas helps a little; but the matched risk-only control still has the highest CAGR and neural alpha is not proven.'),unsafe_allow_html=True)
+    if LK.available():
+        q=LK.data();gd,eq=q.ev['profit']['guarded']['full'],q.S
+        st.markdown(T.callout('info',f"<b>New: luck check and profit engine.</b> The numbers above come from one start day. Averaged over all 21 start days, the robust base earns {eq.mean_cagr['k05']:.2%}, the risk-only control {eq.mean_cagr['control']:.2%}, an equal split {gd['equal_cagr']:.2%} and the new profit engine {gd['cagr']:.2%} a year, with deeper falls and not yet proven. Open <b>Luck &amp; Profit</b> in the menu."),unsafe_allow_html=True)
     st.markdown(T.head('Capital growth after costs',f'{period} · selected: {selected}'),unsafe_allow_html=True)
     compare=st.multiselect('Compare portfolios',strategies,default=list(dict.fromkeys([selected,'Robust allocation','Risk-only control','Equal weight'])))or[selected]
     nav=(1+pivot[compare]).cumprod();chart(px.line(nav,labels={'value':'Growth of $1','date':'','variable':''}),430)
@@ -79,6 +83,14 @@ elif page=='Allocation desk':
 elif page=='Conviction lab':
     st.markdown(T.hero('New contribution','Conviction lab','Every forecast must clear an alpha hurdle, the trading charge plus the uncertainty charge. See which forecasts clear it, whether high conviction predicted better outcomes, and what happens when only those forecasts are traded.'),unsafe_allow_html=True)
     conviction_lab(chart)
+elif page=='Luck':
+    st.markdown(T.hero('New contribution','Is it skill, or just luck?','One backtest can look good by accident. Every portfolio is run 21 times, each starting on a different day, to see what survives. The profit engine then trusts a model only as far as it has earned.'),unsafe_allow_html=True)
+    if LK.available():
+        q=LK.data();full,late=q.ev['profit']['guarded']['full'],q.ev['profit']['guarded']['holdout']
+        st.markdown(T.tiles([('Profit engine · 2014–2025',f"{full['cagr']:.2%}",f"a year · equal split {full['equal_cagr']:.2%}",T.SERIES[0]),('Profit engine · 2022–2025',f"{late['cagr']:.2%}",f"behind equal split {late['equal_cagr']:.2%}",T.SERIES[1]),('Luck in the main policy',f"{q.S.luck['k05']*100:+.1f} pts",f"{q.S.start1_cagr['k05']:.2%} shown, {q.S.mean_cagr['k05']:.2%} on average",T.SERIES[3]),('Turnover cut κ 0→1',f"{q.ev['turnover_cut_min']:.0%}–{q.ev['turnover_cut_max']:.0%}",'on all 21 start days',T.SERIES[2])]),unsafe_allow_html=True)
+        LK.luck_views(LK.DARK)
+        st.caption('This page always uses all 21 start days and the full 2014–2025 period, so the sidebar window and portfolio do not change it. The 11 stocks were chosen in hindsight, which flatters every portfolio here.')
+    else:st.info('Run python scripts/luck_research.py to create the luck results.')
 elif page=='Mathematics':
     st.markdown(T.hero('Formal specification','Mathematics','The complete model, stated so it can be checked line by line. Each equation carries the reason it is there and defines every symbol it uses.'),unsafe_allow_html=True)
     for tab,key in zip(st.tabs([f'  {LABELS[k]}  ' for k in MATH]),MATH):
@@ -124,8 +136,10 @@ else:
         st.caption('Holds the original holdings path fixed; it does not re-optimize or model market impact.')
         chart(px.imshow(pivot.corr(),zmin=-1,zmax=1,color_continuous_scale='RdBu_r'),480,'Return correlation between portfolios')
     with t3:
-        for name,label in [('Krishna_Rai_BTP2_Report.pdf','BTP II report (PDF)'),('Krishna_Rai_BTP2_Presentation.pdf','Presentation (PDF)'),('Krishna_Rai_BTP2_Presentation.pptx','Presentation (PPTX)')]:
+        for name,label in [('Krishna_Rai_BTP2_Report.pdf','BTP II report (PDF)'),('Krishna_Rai_BTP2_Presentation.pdf','Presentation (PDF)'),('Krishna_Rai_BTP2_Presentation.pptx','Presentation (PPTX)'),('Krishna_Rai_BTP2_Presentation_Simple.pptx','Simple presentation with luck and profit results (PPTX)')]:
             p=ROOT/'docs'/name
             if p.exists():st.download_button(label,p.read_bytes(),name)
-        st.download_button('Full ledger (CSV)',(R/'ledger.csv').read_bytes(),'ledger.csv');st.download_button('Provenance manifest (JSON)',(R/'facts.json').read_bytes(),'facts.json')
+        st.download_button('Full ledger (CSV)',(R/'ledger.csv').read_bytes(),'ledger.csv')
+        if LK.available():st.download_button('Luck and profit summary (CSV)',(LK.R/'summary.csv').read_bytes(),'luck_summary.csv')
+        st.download_button('Provenance manifest (JSON)',(R/'facts.json').read_bytes(),'facts.json')
 st.caption('NEURAL ALPHA · reproducible research · historical adjusted-close proxy execution · snapshot ends '+facts['data_end'])

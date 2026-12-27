@@ -18,6 +18,8 @@ Lobo, Fazel and Boyd \cite{lobo2007} show that portfolio optimization with linea
 \section{Evaluation, Overfitting and Dependence}
 Bailey et al.\ \cite{bailey2014} warn that testing many configurations on one history inflates the best observed performance, and L\'opez de Prado \cite{lopezdeprado2018} provides purged validation and trial-count reporting. This project fixes every setting before replay and reports all variants, including unfavourable ones. For dependent return series, block resampling \cite{kunsch1989} and the stationary bootstrap \cite{politis1994} preserve serial dependence that independent resampling would destroy.
 
+Hoffstein, Sibears and Faber \cite{hoffstein2019} show that portfolios managed identically but rebalanced on different dates can earn different returns, and call the gap rebalance timing luck. Chapter~\ref{ch:luck} measures it for this engine.
+
 \section{Position of This Project}
 \begin{table}[H]\centering\small\caption{What is established and what this project adds.}\label{tab:position}
 \begin{tabularx}{\textwidth}{lX}\toprule
@@ -30,6 +32,7 @@ Block bootstrap inference & Established \cite{kunsch1989,politis1994}\\
 \textbf{Alpha hurdle from the optimality condition} & \textbf{Added here} (Chapter~\ref{ch:conviction})\\
 \textbf{Audit of forecast conviction vs.\ outcome} & \textbf{Added here}\\
 \textbf{Conviction-gated policy and threshold sweep} & \textbf{Added here}, as a hypothesis\\
+\textbf{Luck audit, trust meter and profit engine} & \textbf{Added here} (Chapter~\ref{ch:luck}); timing luck itself is established \cite{hoffstein2019}\\
 \textbf{Decision certificate and analyst terminal} & \textbf{Added here} (Chapter~\ref{ch:terminal})\\\bottomrule
 \end{tabularx}\end{table}
 No theorem or methodological priority is claimed; the contribution is the integration, the new diagnostic and the honest empirical decomposition.

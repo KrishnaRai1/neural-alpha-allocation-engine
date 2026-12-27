@@ -5,7 +5,7 @@ Machine learning has made it cheap to produce return forecasts. It has not made 
 This thesis builds a complete engine that answers that question for an eleven-stock US equity universe, and audits its own answer. Forecasts from a Ridge regression, an LSTM and a Transformer feed a robust optimizer that charges for forecast uncertainty and for turnover. The engine is evaluated against matched controls that differ in exactly one ingredient, so that the contribution of each part can be read off directly.
 
 \section{From BTP I to BTP II}
-The first project (BTP I) audited a statistical-arbitrage engine and showed that a reported profit can be an accounting artifact. The present project carries over that discipline---explicit accounting identities, causal information clocks, matched controls and honest negative results---to a different problem: portfolio allocation driven by neural forecasts. The inherited neural-alpha code base contained random placeholder dashboards and leakage-prone evaluation files; Section~\ref{sec:inherited} records how it was rebuilt.
+The first project (BTP I) showed that a reported statistical-arbitrage profit can be an accounting artifact. This project carries over that discipline---explicit accounting, causal clocks, matched controls and honest negative results---to portfolio allocation driven by neural forecasts. The inherited neural-alpha code base contained random placeholder dashboards and leakage-prone evaluation files; Section~\ref{sec:inherited} records how it was rebuilt.
 
 \section{Research Questions and Hypotheses}
 \begin{theorembox}[Research questions]
@@ -15,9 +15,11 @@ The first project (BTP I) audited a statistical-arbitrage engine and showed that
 \item[\textbf{RQ3}] \textbf{Incremental alpha.} Do neural tilts add value over the same optimizer with zero expected alpha?
 \item[\textbf{RQ4}] \textbf{Conviction.} Is a forecast that clears its alpha hurdle more reliable than one that does not?
 \item[\textbf{RQ5}] \textbf{Gated decisions.} Does trading only high-conviction forecasts improve the cost-adjusted portfolio?
+\item[\textbf{RQ6}] \textbf{Luck.} How much of a backtest result comes only from the choice of rebalance day or neural seed?
+\item[\textbf{RQ7}] \textbf{Profit.} Can a fully invested portfolio that sizes its tilts by measured trust earn more than an equal split?
 \end{enumerate}
 \end{theorembox}
-Each question is tied to a pre-specified experiment with fixed settings. No hyperparameter search was run on the out-of-sample period.
+RQ1--RQ6 use fixed settings, with no hyperparameter search on the out-of-sample period. The profit engine of RQ7 is the one exception: its three settings were chosen from 27 candidates on 2014--2021 only, and 2022--2025 is always reported separately.
 
 \section{Contributions}
 \begin{enumerate}
@@ -26,11 +28,12 @@ Each question is tied to a pre-specified experiment with fixed settings. No hype
 \item Six matched experiments separating uncertainty, alpha, cost and conviction effects, with dependence-aware inference.
 \item \textbf{New:} the alpha hurdle and conviction ratio, derived from the optimizer's optimality condition, and an empirical audit showing that forecast magnitude is overconfident (Chapter~\ref{ch:conviction}).
 \item \textbf{New:} a conviction-gated policy and threshold sweep, reported with its non-monotonic behaviour.
-\item A six-workspace Streamlit research terminal that exports a dated decision certificate for every proposal (Chapter~\ref{ch:terminal}).
+\item \textbf{New:} a luck audit that replays every policy on all 21 rebalance days and ten seeds, a trust meter, and a profit engine built on them (Chapter~\ref{ch:luck}).
+\item A seven-workspace Streamlit research terminal that exports a dated decision certificate for every proposal (Chapter~\ref{ch:terminal}).
 \end{enumerate}
 
 \section{Headline Results}
-\begin{table}[H]\centering\small\caption{Headline results, full out-of-sample period 2014--2025.}\label{tab:headline}
+\begin{table}[H]\centering\small\caption[{Headline results, full out-of-sample period 2014--2025.}]{Headline results, full out-of-sample period 2014--2025.}\label{tab:headline}
 \begin{tabular}{lrrrrr}\toprule
 \textbf{Policy} & \textbf{CAGR} & \textbf{Volatility} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Turnover} \\ \midrule
 Robust allocation & 10.57\% & 12.53\% & 0.865 & -21.88\% & 8.03$\times$ \\
@@ -40,8 +43,9 @@ Risk-only control & 11.40\% & 13.31\% & 0.878 & -26.92\% & 0.58$\times$ \\
 Robust 50bp & 7.94\% & 12.48\% & 0.675 & -21.55\% & 6.72$\times$ \\
 Conviction-gated & 10.98\% & 12.49\% & 0.897 & -22.05\% & 7.77$\times$ \\
 \bottomrule\end{tabular}\end{table}
+These use the published rebalance calendar. Averaged over all 21 calendars, the base policy earns 8.98\%, the risk-only control 11.51\%, an equal split 17.15\% and the profit engine 19.81\% (Table~\ref{tab:luck}).
 \begin{insightbox}[Central finding]
 Uncertainty restraint reliably controls trading. Forecast magnitude is overconfident: forecasts that clear their alpha hurdle were less reliable, not more. The neural policy does not beat a matched zero-alpha optimizer, so incremental neural alpha is not established; the engine's value lies in disciplined, inspectable decisions.
 \end{insightbox}
 \section{Structure of the Report}
-Chapter 2 reviews the literature. Chapter 3 states the mathematics. Chapter 4 describes the data, the causal clock and the forecasting models. Chapter 5 presents the robust allocation experiments, Chapter 6 the new conviction analysis, and Chapter 7 the robustness checks. Chapter 8 documents the terminal and Chapter 9 concludes. Appendices contain derivations, the annual record, asset diagnostics and reproducibility material.
+Chapters~\ref{ch:lit}--\ref{ch:data} give the literature, mathematics, data and models. Chapters~\ref{ch:robust}--\ref{ch:robustness} cover robust allocation, one worked decision, the alpha hurdle and robustness checks. Chapter~\ref{ch:gate} records the original gate experiment, Chapter~\ref{ch:luck} separates luck from skill and builds the profit engine, Chapter~\ref{ch:terminal} documents the terminal and Chapter~\ref{ch:conclusion} concludes.

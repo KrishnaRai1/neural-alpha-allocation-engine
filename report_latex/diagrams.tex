@@ -1,0 +1,261 @@
+% Vector diagrams for the report, drawn as one set in the report's light palette.
+% Hand-maintained: build_report_tex.py loads this file and does not overwrite it.
+\usetikzlibrary{arrows.meta}
+\definecolor{dgInk}{HTML}{24364F}
+\definecolor{dgSub}{HTML}{55657C}
+\definecolor{dgLine}{HTML}{8A9BB3}
+\definecolor{dgBlue}{HTML}{EDF3FC}  \definecolor{dgBlueE}{HTML}{A9C4EB} \definecolor{dgBlueT}{HTML}{2F5597}
+\definecolor{dgGreen}{HTML}{EDF7EF} \definecolor{dgGreenE}{HTML}{A6D3AE} \definecolor{dgGreenT}{HTML}{2E7040}
+\definecolor{dgOrange}{HTML}{FEF5EA}\definecolor{dgOrangeE}{HTML}{F0C48E}\definecolor{dgOrangeT}{HTML}{A85B10}
+\definecolor{dgPurple}{HTML}{F4F0FB}\definecolor{dgPurpleE}{HTML}{C6B5E6}\definecolor{dgPurpleT}{HTML}{65479F}
+\definecolor{dgGrayT}{HTML}{24364F}\definecolor{dgGray}{HTML}{F6F7F9}  \definecolor{dgGrayE}{HTML}{CBD2DC}
+\tikzset{
+  dg/.style={execute at begin picture={\setstretch{1}},font=\sffamily\footnotesize,text=dgInk,line cap=round,line join=round},
+  dgcard/.style={rounded corners=3pt,line width=0.7pt,draw=#1E,fill=#1,inner sep=0pt},
+  dgflow/.style={draw=dgLine,line width=0.9pt,rounded corners=4pt,-{Stealth[length=5.5pt,width=4.6pt]}},
+  dgbody/.style={font=\sffamily\scriptsize,text=dgSub,align=center,inner sep=0pt},
+}
+% \dgCard{name}{x centre}{y centre}{width}{height}{palette}{title}{body}
+\newcommand{\dgCard}[8]{%
+  \node[dgcard=#6,minimum width=#4cm,minimum height=#5cm] (#1) at (#2,#3) {};
+  \node[align=center,inner sep=0pt,text width=#4cm-8pt] at (#2,#3)
+    {{\sffamily\footnotesize\bfseries\color{#6T}#7}\\[2.5pt]{\sffamily\scriptsize\color{dgSub}#8}};}
+
+% ---------------------------------------------------------------- abstract pipeline
+\newcommand{\DiagramPipeline}{%
+\begin{tikzpicture}[dg]
+  \dgCard{a}{0}{0}{2.72}{1.5}{dgBlue}{Market data}{11 equities\\2010--2025}
+  \dgCard{b}{3.24}{0}{2.72}{1.5}{dgBlue}{Forecasts}{Ridge, LSTM,\\Transformer}
+  \dgCard{c}{6.48}{0}{2.72}{1.5}{dgGreen}{Optimizer}{robust, with cost\\and risk limits}
+  \dgCard{d}{9.72}{0}{2.72}{1.5}{dgOrange}{Alpha hurdle}{conviction audit,\\gated policy}
+  \dgCard{e}{12.96}{0}{2.72}{1.5}{dgPurple}{Terminal}{decision\\certificate}
+  \foreach \s/\t in {a/b,b/c,c/d,d/e} \draw[dgflow] ([xshift=1.5pt]\s.east)--([xshift=-1.5pt]\t.west);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- decision clock
+\newcommand{\DiagramClock}{%
+\begin{tikzpicture}[dg]
+  % feature window: one cell per daily return, r_{t-21} ... r_{t-2}
+  \foreach \i in {0,...,19} \fill[dgBlue,draw=dgBlueE,line width=0.5pt] (0.38*\i,0) rectangle ++(0.38,0.62);
+  \node[text=dgBlueT] at (3.8,0.86) {\bfseries 20-session feature window};
+  \node[text=dgBlueT,font=\sffamily\scriptsize,anchor=south west,inner sep=1pt] at (0,0.68) {$r_{t-21}$};
+  \node[text=dgBlueT,font=\sffamily\scriptsize,anchor=south east,inner sep=1pt] at (7.6,0.68) {$r_{t-2}$};
+  % embargoed session
+  \fill[dgGray,draw=dgGrayE,line width=0.7pt,dash pattern=on 2.5pt off 2pt] (7.6,0) rectangle (11.4,0.62);
+  \node[text=dgSub] at (9.5,0.31) {$r_{t-1}$ not used};
+  % earned return
+  \fill[dgGreen,draw=dgGreenE,line width=0.7pt] (11.4,0) rectangle (15.2,0.62);
+  \node[text=dgGreenT] at (13.3,0.31) {\bfseries portfolio earns $r_t$};
+  % axis and closes
+  \draw[dgLine,line width=0.9pt,-{Stealth[length=5.5pt,width=4.6pt]}] (0,-0.35)--(15.85,-0.35);
+  \foreach \x/\c/\l in {7.6/dgBlueT/{close $t-2$},11.4/dgOrangeT/{close $t-1$},15.2/dgGreenT/{close $t$}}{
+    \draw[\c,line width=0.7pt] (\x,0)--(\x,-0.35);
+    \fill[white,draw=\c,line width=1.1pt] (\x,-0.35) circle (2.4pt);
+    \node[text=\c,font=\sffamily\scriptsize\bfseries,anchor=north,inner sep=0pt] at (\x,-0.56) {\l};}
+  % what happens at each close
+  \dgCard{o}{4.9}{-2.05}{4.3}{1.45}{dgBlue}{Observe}{last feature return known,\\training labels matured}
+  \dgCard{r}{9.6}{-2.05}{4.3}{1.45}{dgOrange}{Rebalance}{adjusted-close proxy fill,\\proportional costs debited}
+  \dgCard{u}{14.0}{-2.05}{3.8}{1.45}{dgGreen}{Account}{asset return realized,\\NAV and drift updated}
+  \draw[dgBlueE,line width=0.8pt,rounded corners=3pt] (7.6,-0.88)--(7.6,-1.1)--(4.9,-1.1)--(o.north);
+  \draw[dgOrangeE,line width=0.8pt,rounded corners=3pt] (11.4,-0.88)--(11.4,-1.1)--(9.6,-1.1)--(r.north);
+  \draw[dgGreenE,line width=0.8pt,rounded corners=3pt] (15.2,-0.88)--(15.2,-1.1)--(14.0,-1.1)--(u.north);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- model graph
+\newcommand{\DiagramModels}{%
+\begin{tikzpicture}[dg]
+  % input tensor drawn as a small sessions-by-assets grid
+  \node[dgcard=dgGray,minimum width=3.3cm,minimum height=4.7cm] (in) at (0,0) {};
+  \node at (0,1.9) {\bfseries Input window};
+  \foreach \i in {0,...,10} \foreach \j in {0,...,19}
+    {\pgfmathtruncatemacro{\s}{mod(\i*7+\j*5+\i*\j,4)*14+22}
+     \fill[dgBlueE!\s!white,draw=white,line width=0.35pt] (-1.045+0.19*\i,-0.78+0.115*\j) rectangle ++(0.19,0.115);}
+  \node[dgbody] at (0,-1.0) {11 assets};
+  \node[dgbody,rotate=90] at (-1.3,0.37) {20 sessions};
+  \node[dgbody] at (0,-1.72) {daily returns, scaled on\\training data only};
+  % branches
+  \dgCard{r}{6.15}{1.65}{5.4}{1.4}{dgBlue}{Ridge}{220 flattened features,\\L2 penalty 100}
+  \dgCard{l}{6.15}{0}{5.4}{1.4}{dgGreen}{LSTM}{24 recurrent states,\\final-state projection}
+  \dgCard{t}{6.15}{-1.65}{5.4}{1.4}{dgPurple}{Transformer}{24-dim embeddings, 4 heads,\\position + attention + feed-forward}
+  % ensemble
+  \dgCard{e}{12.35}{0}{3.4}{2.2}{dgOrange}{Ensemble}{equal-weight mean\\of the three models\\[3pt]11 next-return forecasts}
+  \draw[dgflow] (in.east)--(l.west);
+  \draw[dgflow] (2.5,0)|-(r.west);
+  \draw[dgflow] (2.5,0)|-(t.west);
+  \draw[dgflow] (l.east)--(e.west);
+  \draw[draw=dgLine,line width=0.9pt,rounded corners=4pt] (r.east)-|(9.65,0.02);
+  \draw[draw=dgLine,line width=0.9pt,rounded corners=4pt] (t.east)-|(9.65,-0.02);
+  \fill[dgLine] (2.5,0) circle (1.5pt) (9.65,0) circle (1.5pt);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- system architecture
+\newcommand{\DiagramArchitecture}{%
+\begin{tikzpicture}[dg]
+  \dgCard{a}{0}{0}{4.5}{1.45}{dgBlue}{1\enspace Market archive}{11 equities, 2010--2025\\adjusted close + SHA-256}
+  \dgCard{b}{5.55}{0}{4.5}{1.45}{dgBlue}{2\enspace Causal features}{20-session return window\\information cutoff $t-2$}
+  \dgCard{c}{11.1}{0}{4.5}{1.45}{dgBlue}{3\enspace Forecast models}{Ridge, LSTM, attention\\annual walk-forward refits}
+  \dgCard{d}{11.1}{-2.3}{4.5}{1.45}{dgGreen}{4\enspace Uncertainty}{matured forecast residuals\\reliability + box radius}
+  \dgCard{e}{5.55}{-2.3}{4.5}{1.45}{dgGreen}{5\enspace Constrained allocation}{risk, active return, costs\\asset, sector, volatility limits}
+  \dgCard{f}{0}{-2.3}{4.5}{1.45}{dgOrange}{6\enspace Review and evidence}{net ledger + matched controls\\trade and decision exports}
+  \draw[dgflow] ([xshift=2pt]a.east)--([xshift=-2pt]b.west);
+  \draw[dgflow] ([xshift=2pt]b.east)--([xshift=-2pt]c.west);
+  \draw[dgflow] ([yshift=-2pt]c.south)--([yshift=2pt]d.north);
+  \draw[dgflow] ([xshift=-2pt]d.west)--([xshift=2pt]e.east);
+  \draw[dgflow] ([xshift=-2pt]e.west)--([xshift=2pt]f.east);
+  % shared artifact store and its readers
+  \node[dgcard=dgGray,minimum width=15.6cm,minimum height=1.45cm] (s) at (5.55,-4.6) {};
+  \node[inner sep=0pt] at (5.55,-4.24) {{\bfseries Dated artifacts}\enspace{\scriptsize\color{dgSub}prices, checkpoints, forecasts, lineage, ledgers, weights, metrics}};
+  \foreach \x/\l in {0/analysis,3.7/decision passport,7.4/Streamlit terminal,11.1/report and slides}
+    \node[rounded corners=2.5pt,draw=dgGrayE,fill=white,line width=0.6pt,minimum width=3.3cm,minimum height=0.5cm,inner sep=0pt,font=\sffamily\scriptsize,text=dgInk] at (\x,-4.88) {\l};
+  \draw[dgflow] ([yshift=-2pt]f.south)--(0,-3.84);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- walk-forward schedule
+\newcommand{\DiagramWalkForward}{%
+\begin{tikzpicture}[dg]
+  % x = 0.8*(calendar year - 2010); dates follow Table 4.2
+  \fill[dgGray] (9.6,0.32) rectangle (12.8,-4.72);
+  \foreach \y in {2010,...,2026} \draw[dgGrayE,line width=0.4pt] ({0.8*(\y-2010)},0.32)--({0.8*(\y-2010)},-4.72);
+  \foreach \y in {2010,2012,...,2026} \node[font=\sffamily\scriptsize,text=dgSub,anchor=north] at ({0.8*(\y-2010)},-4.76) {\y};
+  \foreach \t/\a/\n/\k in {2014/2010.1/983/0,2015/2010.1/1235/1,2016/2010.99/1260/2,2017/2011.99/1260/3,2018/2012.99/1260/4,2019/2013.99/1260/5,2020/2014.99/1260/6,2021/2016/1260/7,2022/2016.99/1260/8,2023/2017.99/1260/9,2024/2018.99/1260/10,2025/2019.99/1260/11}{
+    \pgfmathsetmacro{\yy}{-0.38*\k}
+    \fill[dgBlue,draw=dgBlueE,line width=0.6pt,rounded corners=1.5pt] ({0.8*(\a-2010)},\yy-0.13) rectangle ({0.8*(\t-2010)-0.015},\yy+0.13);
+    \fill[dgOrange,draw=dgOrangeE,line width=0.6pt,rounded corners=1.5pt] ({0.8*(\t-2010)+0.015},\yy-0.13) rectangle ({0.8*(\t-2009)},\yy+0.13);
+    \node[font=\sffamily\tiny,text=dgBlueT,inner sep=0pt] at ({0.4*(\a+\t-4020)},\yy) {\n};
+    \node[font=\sffamily\scriptsize,anchor=east,inner sep=0pt] at (-0.2,\yy) {\t};}
+  \node[font=\sffamily\scriptsize\bfseries,anchor=south east,inner sep=0pt] at (-0.2,0.45) {Test year};
+  \node[font=\sffamily\scriptsize,text=dgSub,anchor=south,inner sep=0pt] at (6.4,0.45) {development, 2014--2021};
+  \node[font=\sffamily\scriptsize,text=dgSub,anchor=south,inner sep=0pt] at (11.2,0.45) {holdout, 2022--2025};
+  \fill[dgBlue,draw=dgBlueE,line width=0.6pt,rounded corners=1.5pt] (1.3,-5.62) rectangle (1.75,-5.36);
+  \node[font=\sffamily\scriptsize,anchor=west,inner sep=0pt] at (1.9,-5.49) {training window (number = sessions used)};
+  \fill[dgOrange,draw=dgOrangeE,line width=0.6pt,rounded corners=1.5pt] (8.1,-5.62) rectangle (8.55,-5.36);
+  \node[font=\sffamily\scriptsize,anchor=west,inner sep=0pt] at (8.7,-5.49) {out-of-sample test year};
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- inside the two neural models
+% \dgLayer{name}{x}{y}{palette}{title}{detail}
+\newcommand{\dgLayer}[6]{%
+  \node[dgcard=#4,minimum width=5.2cm,minimum height=0.86cm] (#1) at (#2,#3) {};
+  \node[align=center,inner sep=0pt] at (#2,#3) {{\sffamily\scriptsize\bfseries\color{#4T}#5}\\[1pt]{\sffamily\scriptsize\color{dgSub}#6}};}
+\newcommand{\DiagramNetworks}{%
+\begin{tikzpicture}[dg]
+  % LSTM, unrolled
+  \node[font=\sffamily\footnotesize\bfseries,text=dgGreenT] at (3.1,0.75) {LSTM};
+  \foreach \x/\n/\l in {0.55/1/{t-21},2.25/2/{t-20},5.65/4/{t-2}}{
+    \node[dgcard=dgGreen,minimum width=1.15cm,minimum height=0.95cm] (h\n) at (\x,-3.5) {};
+    \node[align=center,inner sep=0pt] at (\x,-3.5) {{\scriptsize\bfseries\color{dgGreenT}cell}\\[1pt]{\scriptsize\color{dgSub}24 states}};
+    \node[dgcard=dgGray,minimum width=1.15cm,minimum height=0.55cm] (x\n) at (\x,-5.15) {\scriptsize $r_{\l}$};
+    \draw[dgflow] (x\n.north)--(h\n.south);}
+  \node[text=dgSub] (h3) at (3.95,-3.5) {$\cdots$}; \node[text=dgSub] at (3.95,-5.15) {$\cdots$};
+  \draw[dgflow] (h1)--(h2); \draw[dgflow] (h2)--(h3); \draw[dgflow] (h3)--(h4);
+  \node[dgbody] at (3.1,-5.8) {one 11-asset return vector per session, 20 sessions};
+  \node[dgcard=dgOrange,minimum width=3.0cm,minimum height=0.86cm] (lh) at (4.725,-1.6) {};
+  \node[align=center,inner sep=0pt] at (4.725,-1.6) {{\scriptsize\bfseries\color{dgOrangeT}Linear head}\\[1pt]{\scriptsize\color{dgSub}24 $\to$ 11 forecasts}};
+  \draw[dgflow] (h4.north)--(5.65,-2.03);
+  \node[dgbody,anchor=east,align=right] at (5.45,-2.53) {final state only};
+  \draw[dgGrayE,line width=0.6pt] (7.55,0.95)--(7.55,-7.35);
+  % Transformer, bottom to top
+  \node[font=\sffamily\footnotesize\bfseries,text=dgPurpleT] at (11.6,0.75) {Transformer};
+  \dgLayer{hd}{11.6}{-0.1}{dgOrange}{Linear head on the last token}{24 $\to$ 11 forecasts}
+  \node[rounded corners=4pt,draw=dgPurpleE,line width=0.7pt,dash pattern=on 3pt off 2pt,minimum width=7.0cm,minimum height=4.95cm] at (11.6,-3.46) {};
+  \node[font=\sffamily\scriptsize,text=dgPurpleT,rotate=90] at (8.42,-3.46) {one encoder layer};
+  \dgLayer{n2}{11.6}{-1.55}{dgGray}{Add + layer norm}{residual connection}
+  \dgLayer{ff}{11.6}{-2.75}{dgPurple}{Feed-forward}{24 $\to$ 48 $\to$ 24, ReLU}
+  \dgLayer{n1}{11.6}{-3.95}{dgGray}{Add + layer norm}{residual connection}
+  \dgLayer{at}{11.6}{-5.15}{dgPurple}{Self-attention}{4 heads over the 20 sessions}
+  \dgLayer{em}{11.6}{-6.6}{dgBlue}{Linear embedding + learned position}{11 $\to$ 24 dimensions per session}
+  \foreach \a/\b in {em/at,at/n1,n1/ff,ff/n2,n2/hd} \draw[dgflow] (\a.north)--(\b.south);
+  \draw[dgflow] (11.6,-5.76)-|(14.65,-3.95)--(n1.east);
+  \draw[dgflow] (11.6,-3.33)-|(14.65,-1.55)--(n2.east);
+  \node[dgbody] at (11.6,-7.28) {same 20 $\times$ 11 return window};
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- optimizer
+\newcommand{\DiagramOptimizer}{%
+\begin{tikzpicture}[dg]
+  \foreach \k/\sym/\txt in {0/{$\hat\mu$}/{ensemble forecast},1/{$\hat\Sigma$}/{shrunk covariance},2/{$q$}/{uncertainty radius},3/{$b$}/{inverse-vol reference},4/{$w^-$}/{current holdings}}{
+    \node[dgcard=dgBlue,minimum width=3.9cm,minimum height=0.68cm] (i\k) at (0,-0.86*\k) {};
+    \node[text=dgBlueT,inner sep=0pt] at (-1.5,-0.86*\k) {\sym};
+    \node[font=\sffamily\scriptsize,text=dgInk,anchor=west,inner sep=0pt] at (-1.05,-0.86*\k) {\txt};}
+  \node[font=\sffamily\footnotesize\bfseries,text=dgBlueT] at (0,0.75) {Inputs at the cutoff};
+  % objective
+  \node[dgcard=dgGray,minimum width=5.5cm,minimum height=4.35cm] (ob) at (5.75,-1.72) {};
+  \node[font=\sffamily\footnotesize\bfseries] at (5.75,0.75) {Objective, minimized};
+  \foreach \k/\sg/\nm/\fm/\c in {0/{$-$}/{forecast reward}/{$\hat\mu^\top(w-b)$}/dgGreenT,1/{$+$}/{risk}/{$\frac{\gamma}{2}w^\top\hat\Sigma w$}/dgInk,2/{$+$}/{tracking}/{$\frac{\tau}{2}\|w-b\|_2^2$}/dgInk,3/{$+$}/{uncertainty}/{$\kappa\sum_i q_i|w_i-b_i|$}/dgOrangeT,4/{$+$}/{trading cost}/{$12c\sum_i|w_i-w_i^-|$}/dgOrangeT}{
+    \node[text=\c,inner sep=0pt] at (3.3,-0.86*\k+0.0) {\sg};
+    \node[font=\sffamily\scriptsize,text=\c,anchor=west,inner sep=0pt] at (3.55,-0.86*\k) {\nm};
+    \node[text=\c,anchor=east,inner sep=0pt] at (8.3,-0.86*\k) {\scriptsize\fm};}
+  \foreach \k in {0,...,3} \draw[dgGrayE,line width=0.4pt] (3.25,-0.86*\k-0.43)--(8.3,-0.86*\k-0.43);
+  % constraints and outcome
+  \node[dgcard=dgGreen,minimum width=4.15cm,minimum height=2.35cm] (co) at (11.85,-0.72) {};
+  \node[font=\sffamily\footnotesize\bfseries,text=dgGreenT] at (11.85,0.75) {Subject to the mandate};
+  \node[align=left,font=\sffamily\scriptsize,text=dgSub,inner sep=0pt] at (11.85,-0.72) {each asset 0 to 20\%\\[2.5pt]each sector up to 40\%\\[2.5pt]total invested up to 98\%\\[2.5pt]estimated volatility up to 12\%};
+  \dgCard{ac}{11.85}{-3.12}{4.15}{1.55}{dgOrange}{Accept or stop}{failed or infeasible: stop\\otherwise: trade to $w$}
+  \draw[dgflow] (2.0,-1.72)--(ob.west);
+  \draw[dgflow] ([yshift=1cm]ob.east)--(co.west);
+  \draw[dgflow] (co.south)--(ac.north);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- alpha hurdle
+\newcommand{\DiagramHurdle}{%
+\begin{tikzpicture}[dg]
+  \fill[dgOrange] (-7.4,0) rectangle (-4.2,1.0); \fill[dgGreen] (4.2,0) rectangle (7.4,1.0);
+  \fill[dgGray] (-4.2,0) rectangle (4.2,1.0);
+  \foreach \x in {-4.2,4.2} \draw[dgInk,line width=1pt] (\x,-0.12)--(\x,1.18);
+  \node at (0,0.66) {\bfseries No trade}; \node[dgbody] at (0,0.28) {the benefit does not cover its charges};
+  \node[text=dgOrangeT] at (-5.8,0.66) {\bfseries Reduce}; \node[dgbody] at (-5.8,0.28) {below the reference};
+  \node[text=dgGreenT] at (5.8,0.66) {\bfseries Add}; \node[dgbody] at (5.8,0.28) {above the reference};
+  \draw[dgLine,line width=0.9pt,{Stealth[length=5.5pt,width=4.6pt]}-{Stealth[length=5.5pt,width=4.6pt]}] (-7.7,0)--(7.7,0);
+  \node[anchor=south,inner sep=0pt] at (-4.2,1.26) {$-h_i$}; \node[anchor=south,inner sep=0pt] at (4.2,1.26) {$+h_i$};
+  \draw[dgLine,line width=0.6pt] (0,-0.08)--(0,0.08);
+  % hurdle decomposition
+  \fill[dgBlue,draw=dgBlueE,line width=0.6pt] (0,-0.72) rectangle (3.0,-0.3); \node[font=\sffamily\scriptsize,text=dgBlueT] at (1.5,-0.51) {uncertainty $\kappa q_i$};
+  \fill[dgPurple,draw=dgPurpleE,line width=0.6pt] (3.0,-0.72) rectangle (4.2,-0.3); \node[font=\sffamily\scriptsize,text=dgPurpleT] at (3.6,-0.51) {cost $12c$};
+  \node[anchor=east,inner sep=0pt] at (-0.2,-0.51) {hurdle $h_i=\kappa q_i+12c$};
+  \node[dgbody,anchor=west] at (4.4,-0.51) {net benefit of asset $i$};
+  % gate
+  \dgCard{cr}{-5.1}{-2.05}{4.6}{1.4}{dgBlue}{Conviction ratio}{\mbox{$CR_i=|\hat\mu_i-\bar{\hat\mu}|\,/\,h_i$}}
+  \dgCard{lo}{0.55}{-2.05}{4.7}{1.4}{dgGray}{\mbox{$CR_i<1$}}{forecast set to the cross-sectional\\mean, so no active tilt}
+  \dgCard{hi}{5.75}{-2.05}{3.9}{1.4}{dgGreen}{\mbox{$CR_i\ge1$}}{forecast kept\\and optimized}
+  \draw[dgflow] (cr.east)--(lo.west);
+  \draw[draw=dgLine,line width=0.9pt,rounded corners=4pt,-{Stealth[length=5.5pt,width=4.6pt]}] (-2.3,-2.05)--(-2.3,-3.05)-|(hi.south);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- one strategy, 21 start days
+\newcommand{\dgCalendar}[4]{% y, label, offset, palette
+  \node[anchor=east,font=\sffamily\scriptsize\bfseries,text=dgInk,inner sep=0pt] at (4.62,#1+0.17) {#2};
+  \foreach \i in {0,...,55} \fill[dgGray,draw=white,line width=0.4pt] (4.75+0.11*\i,#1) rectangle ++(0.11,0.34);
+  \foreach \k in {0,21,42} \fill[#4E,draw=#4T,line width=0.5pt] (4.75+0.11*#3+0.11*\k,#1-0.04) rectangle ++(0.11,0.42);}
+\newcommand{\DiagramLuck}{%
+\begin{tikzpicture}[dg]
+  \dgCard{s}{1.35}{0}{2.7}{2.5}{dgBlue}{One strategy}{same models,\\same limits,\\same trading cost}
+  \dgCalendar{1.35}{Start 1}{0}{dgBlue}
+  \dgCalendar{0.65}{Start 2}{1}{dgBlue}
+  \dgCalendar{-0.05}{Start 3}{2}{dgBlue}
+  \node[font=\sffamily\bfseries,text=dgSub] at (7.83,-0.42) {$\cdots$};
+  \dgCalendar{-1.15}{Start 21}{20}{dgBlue}
+  \draw[dgBlueT,line width=0.6pt,{Stealth[length=3.6pt]}-{Stealth[length=3.6pt]}] (4.805,1.92)--(7.115,1.92);
+  \node[font=\sffamily\scriptsize,text=dgBlueT,anchor=south,inner sep=1.5pt] at (5.96,1.95) {21 trading days};
+  \node[dgbody] at (7.83,-1.62) {each cell is one trading day; blue = the portfolio is rebalanced};
+  \draw[dgflow] (2.74,0)--(3.42,0);
+  \dgCard{m}{13.65}{0.82}{3.1}{1.42}{dgGreen}{Average of 21}{the part that does not\\depend on the day}
+  \dgCard{l}{13.65}{-0.86}{3.1}{1.42}{dgOrange}{Start 1 $-$ average}{the part that was\\only lucky timing}
+  \draw[dgflow] (11.05,0.82)--(12.06,0.82);
+  \draw[dgflow] (11.05,-0.86)--(12.06,-0.86);
+\end{tikzpicture}}
+
+% ---------------------------------------------------------------- profit engine loop
+\newcommand{\DiagramProfit}{%
+\begin{tikzpicture}[dg]
+  \dgCard{f}{1.6}{0}{3.2}{1.6}{dgBlue}{1\enspace 21-day models}{next month's return\\of all 11 stocks}
+  \dgCard{t}{5.6}{0}{3.2}{1.6}{dgPurple}{2\enspace Trust meter}{multiply forecast by\\a number, 0 to 1}
+  \dgCard{o}{9.6}{0}{3.2}{1.6}{dgGreen}{3\enspace Optimizer}{weigh gain, distance\\and trading cost}
+  \dgCard{p}{13.6}{0}{3.2}{1.6}{dgOrange}{4\enspace Portfolio}{fully invested, 20\%\\stock, 40\% sector cap}
+  \foreach \s/\d in {f/t,t/o,o/p} \draw[dgflow] ([xshift=1.5pt]\s.east)--([xshift=-1.5pt]\d.west);
+  \dgCard{e}{9.6}{-2.15}{3.2}{1.25}{dgGray}{Equal split}{the safe starting point}
+  \draw[dgflow] ([yshift=1.5pt]e.north)--([yshift=-1.5pt]o.south);
+  \dgCard{w}{5.6}{-2.15}{3.2}{1.25}{dgGray}{5\enspace Check the past}{forecast vs result,\\last two years}
+  \draw[dgflow] ([yshift=1.5pt]w.north)--([yshift=-1.5pt]t.south);
+  \draw[dgflow] (p.south)--(13.6,-3.2)--(5.6,-3.2)--([yshift=-1.5pt]w.south);
+  \node[font=\sffamily\scriptsize,text=dgSub,fill=white,inner sep=2pt] at (9.6,-3.2) {wait 21 trading days, see what really happened, repeat};
+\end{tikzpicture}}

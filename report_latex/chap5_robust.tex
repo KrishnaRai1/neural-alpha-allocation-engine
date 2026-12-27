@@ -1,15 +1,18 @@
 \chapter{Experiments 2--4: Robust Allocation}\label{ch:robust}
 \section{Portfolio Construction and Constraints}
-The starting score is inverse trailing asset volatility. A bounded exponential of forecast return divided by volatility tilts that score. In the gated portfolio, realized reliability multiplies the tilt. Standalone model portfolios use full conviction for comparison.
+Every policy in this chapter solves the convex program of Section~3.3, Equations (3.7)--(3.8), at each review. The reference $b$ holds 90\% of NAV in inverse-volatility weights, computed from the shrunk trailing covariance $\hat\Sigma$. The optimizer moves away from $b$ only when the forecast reward exceeds four charges: portfolio risk, squared distance from the reference, forecast uncertainty and trading cost.
 
-A water-filling normalization caps each desired risky weight at 20\%. The uncertainty multiplier then scales total risky exposure and leaves cash. The rule is long-only and unlevered. It is not an exact maximum-Sharpe or mean-CVaR optimizer.
+The mandate is long-only and unlevered. Each asset is capped at 20\%, each sector at 40\% and total risky investment at 98\% of NAV; the remaining 2\% stays in cash and funds fees. Estimated annual volatility may not exceed 12\%. All limits enter as constraints of the program, not as a rescaling applied afterwards.
 
-The uncertainty multiplier is 0.25 + 0.75 / (1 + mean(error width / asset volatility)). Larger normalized errors reduce equity exposure. A desired volatility ceiling can reduce it further. Cash earns zero.
+The program is solved by SLSQP with exact gradients. A solve that fails, or that violates any constraint by more than $10^{-7}$, raises an error instead of producing a portfolio.
 
-Desired weights blend with current holdings. Market drift and partial adjustment can exceed a desired asset cap between reviews. The 20\% cap applies to fresh desired risky allocations, not an always-binding daily hard limit.
+The limits bind when a portfolio is formed. Holdings then drift with the market until the next review, so a weight or the realized volatility can move past its limit between reviews. The earlier rule-based gate, which used a different construction, is described separately in Chapter~\ref{ch:gate}.
+
+Figure~\ref{fig:optimizer} summarizes one solve.
+\begin{figure}[H]\centering\DiagramOptimizer\caption{One rebalance decision as solved by the robust optimizer. Orange terms are the charges that hold back trading.}\label{fig:optimizer}\end{figure}
 
 \section{Experimental Design}
-\begin{table}[H]\centering\small\caption{The five robust-allocation policies. Only the named ingredient changes.}\label{tab:design}
+\begin{table}[H]\centering\small\caption[{The five robust-allocation policies}]{The five robust-allocation policies. Only the named ingredient changes.}\label{tab:design}
 \begin{tabular}{lcccl}\toprule
 \textbf{Policy} & \textbf{$\kappa$} & \textbf{Expected alpha} & \textbf{Cost} & \textbf{Purpose} \\ \midrule
 Robust allocation & 0.5 & ensemble & 10 bp & primary policy \\
@@ -32,7 +35,7 @@ This is research accounting, not a broker fill ledger. Adjusted returns absorb v
 
 \section{Results}
 \begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{robust_paths}\caption{Net wealth (top) and drawdown (bottom) of the robust policies.}\label{fig:paths}\end{figure}
-\begin{table}[H]\centering\small\caption{Full out-of-sample results.}\label{tab:robust}
+\begin{table}[H]\centering\small\caption[{Full out-of-sample results.}]{Full out-of-sample results.}\label{tab:robust}
 \begin{tabular}{lrrrrr}\toprule
 \textbf{Policy} & \textbf{CAGR} & \textbf{Volatility} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Turnover} \\ \midrule
 Robust allocation & 10.57\% & 12.53\% & 0.865 & -21.88\% & 8.03$\times$ \\
@@ -58,7 +61,7 @@ At 50 bp the policy re-optimizes and trades less (6.72$\times$) but CAGR falls t
 Although the optimizer enforces a 12\% estimated volatility ceiling, the robust portfolio realizes 12.53\% and the risk-only control 13.31\%. Covariance error and drift between reviews mean an estimated ceiling is not a pathwise limit.
 
 \section{Sensitivity to the Uncertainty Penalty}
-\begin{table}[H]\centering\small\caption{Seven-point sweep of $\kappa$; all other settings fixed.}\label{tab:kappa}
+\begin{table}[H]\centering\small\caption[{Seven-point sweep of $\kappa$; all other settings fixed.}]{Seven-point sweep of $\kappa$; all other settings fixed.}\label{tab:kappa}
 \begin{tabular}{crrrrr}\toprule
 \textbf{$\kappa$} & \textbf{CAGR} & \textbf{Volatility} & \textbf{Sharpe} & \textbf{Max DD} & \textbf{Turnover} \\ \midrule
 0.00 & 10.75\% & 12.46\% & 0.882 & -20.60\% & 9.32$\times$ \\
@@ -73,5 +76,5 @@ Although the optimizer enforces a 12\% estimated volatility ceiling, the robust 
 
 Turnover falls monotonically from 9.32$\times$ to 1.55$\times$ as $\kappa$ rises from 0 to 2---the most robust finding of the project. Return and risk are not monotonic: Sharpe peaks at $\kappa=1$, but beyond it the book drifts to the reference and drawdown deepens to 26.92\%. A single optimal $\kappa$ is not identified by one history.
 \begin{insightbox}[Verdict on RQ2 and RQ3]
-RQ2: H0 rejected---uncertainty restraint is an effective trading-intensity control. RQ3: inconclusive---the neural tilt does not beat the matched zero-alpha control.
+RQ2: H0 rejected---uncertainty restraint is an effective trading-intensity control. RQ3: inconclusive---the neural tilt does not beat the matched zero-alpha control. Chapter~\ref{ch:luck} repeats both tests on 21 rebalance days: the first verdict holds and the second becomes negative.
 \end{insightbox}

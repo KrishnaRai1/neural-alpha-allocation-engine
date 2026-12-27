@@ -4,7 +4,7 @@ Prediction and portfolio decision making are different problems. A small improve
 
 The main hypothesis is that a reliability-dependent forecast tilt adds value beyond a portfolio with the same uncertainty exposure and trading controls. A second hypothesis examines whether uncertainty-aware cash allocation moderates downside. A third asks whether turnover control preserves more value than increasing model complexity.
 
-The distinctive project artifact combines causal neural forecasts, forecast abstention, a risk-matched counterfactual and a decision passport. The ingredients have established precedents [1-5]. The project does not claim that LSTMs, attention, volatility targeting or empirical prediction intervals are themselves novel.
+The distinctive project artifact combines causal neural forecasts, forecast abstention, a risk-matched counterfactual and a decision passport. The ingredients have established precedents, reviewed in Chapter 2. The project does not claim that LSTMs, attention, volatility targeting or empirical prediction intervals are themselves novel.
 
 \section{Audit of the Inherited Project}\label{sec:inherited}
 The inherited dashboard generated random cumulative values and random heatmaps while displaying fixed portfolio returns, market quotations, confidence and model accuracy. Those numbers were not connected to a backtest. The replacement terminal reads dated result artifacts for every performance panel.
@@ -21,7 +21,7 @@ The common archive contains 11 USD-listed equities: AAPL, MSFT, AMZN, GOOGL, JPM
 The source archive spans 2010-01-04 to 2025-12-30. Files were copied from the dated extended market archive in the reference project into datasets/market. Each file has a recorded row count and SHA-256 digest. Prices are joined on a common calendar and rows with missing observations are removed.
 
 Validation rejects duplicate dates and nonpositive prices. These checks do not establish corporate-action accuracy or prospective asset selection. Source hashes identify the snapshot rather than proving an immutable market truth.
-\begin{table}[H]\centering\small\caption{Asset universe, full archive 2010--2025.}\label{tab:assets}
+\begin{table}[H]\centering\small\caption[{Asset universe, full archive 2010--2025.}]{Asset universe, full archive 2010--2025.}\label{tab:assets}
 \begin{tabular}{llrrrr}\toprule
 \textbf{Asset} & \textbf{Sector} & \textbf{CAGR} & \textbf{Vol.} & \textbf{Max DD} & \textbf{Ens. dir. acc.} \\ \midrule
 AAPL & Technology & 26.5\% & 28.2\% & -43.8\% & 51.1\% \\
@@ -55,7 +55,7 @@ Annual fits use only targets from earlier years. Scaling is fitted on training w
 Reliability and interval calculations omit the most recent outcome that is unavailable at the signal cutoff. This is distinct from holdings valuation: pretrade holdings can be valued at the fill close while the predictive information is deliberately older.
 
 An adjusted-close fill remains a research proxy. It is not an executable quote. A trading engine should use raw prices, next-open orders, actual spreads and separately reconciled corporate-action cash flows.
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{clock_v2}\caption{Decision timing: features end at $t-2$, the proxy fill is at $t-1$, the return at $t$ is accounted.}\label{fig:clock}\end{figure}
+\begin{figure}[H]\centering\DiagramClock\caption{Decision timing: features end at $t-2$, the proxy fill is at $t-1$, the return at $t$ is accounted.}\label{fig:clock}\end{figure}
 
 \section{Return Features and Targets}
 Each observation is a 20-session matrix of asset simple returns. Return inputs avoid the scale problem of forecasting nominal prices directly. Targets are daily asset returns aligned to the delayed decision clock.
@@ -71,8 +71,10 @@ The first test year is 2014. At each year boundary, models are rebuilt using up 
 
 The recipe uses seed 42, twelve epochs, Adam learning rate 0.001, batch size 128, weight decay 0.01 and gradient clipping at 1.0. These choices permit CPU reproduction; they are not claimed to be optimal.
 
-The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No sealed test, nested hyperparameter search, seed sweep or prospective validation is claimed.
-\begin{table}[H]\centering\footnotesize\caption{Annual training lineage. Each test year uses only earlier matured targets.}\label{tab:lineage}
+The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Both existed when the rebuild was designed. No sealed test, nested hyperparameter search or prospective validation is claimed. Ten seeds are compared separately in the luck audit.
+Figure~\ref{fig:walk} shows the schedule. Each bar of training data ends before its test year begins.
+\begin{figure}[H]\centering\DiagramWalkForward\caption{Annual walk-forward schedule. Every test year is forecast by models fitted only on earlier sessions; Table~\ref{tab:lineage} gives the exact dates.}\label{fig:walk}\end{figure}
+\begin{table}[H]\centering\footnotesize\caption[{Annual training lineage}]{Annual training lineage. Each test year uses only earlier matured targets.}\label{tab:lineage}
 \begin{tabular}{lllr}\toprule
 \textbf{Test year} & \textbf{Train start} & \textbf{Last target} & \textbf{Train rows} \\ \midrule
 2014 & 2010-02-04 & 2013-12-30 & 983 \\
@@ -90,7 +92,7 @@ The 2014-2021 slice is development and 2022-2025 is a retrospective holdout. Bot
 \bottomrule\end{tabular}\end{table}
 
 \section{Model Architectures}
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{models_v2}\caption{Model computation graph. All branches share the same causal window and annual split.}\label{fig:models}\end{figure}
+\begin{figure}[H]\centering\DiagramModels\caption{Model computation graph. All branches share the same causal window and annual split.}\label{fig:models}\end{figure}
 
 \subsection{LSTM}
 The LSTM reads the 20-session sequence and maintains a 24-dimensional recurrent state. A linear head maps the final state to one return per asset. The compact model can be refitted for every annual fold without a GPU.
@@ -99,7 +101,7 @@ Mean squared error on percentage-return targets is optimized with Adam. Gradient
 
 The training objective does not maximize a backtest Sharpe ratio. Forecast quality and portfolio utility are evaluated separately. A plausible numerical forecast can still fail to provide a useful net trading signal.
 
-A single architecture and seed do not exhaust recurrent forecasting. Failure here is not proof that all financial machine learning is impossible. Near-zero error improvement over a zero forecast is also insufficient evidence of an investment edge.
+A single architecture does not exhaust recurrent forecasting. Failure here is not proof that all financial machine learning is impossible. Near-zero error improvement over a zero forecast is also insufficient evidence of an investment edge.
 \subsection{Temporal attention}
 The Transformer embeds each daily return vector into 24 dimensions. A learned positional tensor gives order to the twenty sessions. A single encoder uses four attention heads and a 48-dimensional feed-forward sublayer. The final temporal token projects to asset returns.
 
@@ -108,6 +110,10 @@ Attention only sees the historical input window. Bidirectional attention within 
 The inherited block was just a dense projection. This architecture can learn interactions among historical sessions. A behavior test changes an early sequence token and checks that the final prediction changes.
 
 Attention weights are not treated as causal explanations of investment performance. Allocation is explained through measured forecast skill, exposure and cost controls rather than a visually appealing attention map.
+
+Figure~\ref{fig:networks} shows both neural models layer by layer. The LSTM carries a state from session to session and uses only the last one. The Transformer reads all twenty sessions together.
+\begin{figure}[H]\centering\DiagramNetworks\caption{Inside the two neural models. Both read the same $20\times11$ window and end in a linear head with eleven outputs.}\label{fig:networks}\end{figure}
+
 \subsection{Ridge and zero-return controls}
 Ridge regression is a cheaper, regularized forecasting comparator. It maps the same standardized lagged returns to the same targets with penalty 100. It receives a flattened input and uses the same annual training folds.
 
@@ -126,7 +132,7 @@ The ensemble is not a probabilistic win model. It produces point forecasts. Inte
 The useful architectural property is the ability to reject a weak forecast. The portfolio retains an interpretable risk allocation backbone instead of requiring a machine-learning trade at every review.
 
 \section{Experiment 1: Out-of-Sample Forecast Quality}
-\begin{table}[H]\centering\small\caption{Out-of-sample forecast quality, 3,017 sessions $\times$ 11 assets.}\label{tab:fq}
+\begin{table}[H]\centering\small\caption[{Out-of-sample forecast quality, 3,017 sessions $\times$ 11 assets.}]{Out-of-sample forecast quality, 3,017 sessions $\times$ 11 assets.}\label{tab:fq}
 \begin{tabular}{lrrr}\toprule
 \textbf{Model} & \textbf{RMSE} & \textbf{vs.\ zero} & \textbf{Dir. accuracy} \\ \midrule
 Ridge & 0.01755 & +8.39\% & 50.5\% \\
@@ -150,7 +156,7 @@ Calibration uses at most 252 prior sessions and excludes outcomes unavailable at
 These are empirical intervals, not a theorem-backed adaptive conformal implementation. Dependence and changing volatility can undermine simple coverage interpretations. The terminal therefore displays observed coverage alongside nominal 80\%.
 
 Normalized interval width also influences total equity exposure. This is a risk heuristic. A coverage miss is a monitoring observation, not proof that a trade will lose or that cash is optimal.
-\begin{figure}[H]\centering\includegraphics[width=0.8\textwidth]{coverage}\caption{Rolling empirical coverage of the forecast intervals.}\label{fig:coverage}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.5\textwidth]{coverage}\caption{Rolling empirical coverage of the forecast intervals.}\label{fig:coverage}\end{figure}
 Reliability is max(0, 1 - ensemble MSE / zero-forecast MSE), using only previously realized outcomes. Negative raw skill becomes zero. The forecast tilt increases only when the ensemble has smaller historical error than zero.
 
 This is an abstention rule rather than a formal significance test. A positive skill estimate can still be noise or fail after trading costs. At zero reliability, the risky allocation returns to its inverse-volatility prior.
@@ -161,8 +167,8 @@ The finding is not strong neural alpha. It is a system recognizing weak evidence
 \begin{insightbox}[Verdict on RQ1]
 H0 is not rejected: no model beats the zero forecast by more than a rounding error, and mean reliability is about 0.0002. The forecasts are weak, so the portfolio must decide how much of a weak signal is worth trading.
 \end{insightbox}
-\section{Forecast Accuracy by Year}
-\begin{table}[H]\centering\footnotesize\caption{Directional accuracy by model and year, and ensemble RMSE relative to a zero forecast.}\label{tab:fyear}
+\enlargethispage{0.6\baselineskip}\section{Forecast Accuracy by Year}
+\begin{table}[H]\centering\footnotesize\caption[{Directional accuracy by model and year, and ensemble RMSE relative to a zero forecast.}]{Directional accuracy by model and year, and ensemble RMSE relative to a zero forecast.}\label{tab:fyear}
 \begin{tabular}{lrrrrr}\toprule
 \textbf{Year} & \textbf{Ridge} & \textbf{LSTM} & \textbf{Transformer} & \textbf{Ensemble} & \textbf{Ens. RMSE vs zero} \\ \midrule
 2014 & 49.9\% & 51.2\% & 49.7\% & 49.6\% & +1.80\% \\
@@ -178,4 +184,4 @@ H0 is not rejected: no model beats the zero forecast by more than a rounding err
 2024 & 51.5\% & 55.0\% & 54.4\% & 52.4\% & +0.52\% \\
 2025 & 50.3\% & 53.9\% & 52.1\% & 51.3\% & +0.62\% \\
 \bottomrule\end{tabular}\end{table}
-No model is consistently above 52\% in any year, and the ensemble never beats the zero forecast in RMSE by a material margin. Year-to-year variation in accuracy is of the same order as the differences between models, which is why the project averages the models instead of selecting a single one.
+No model stays above 52\% throughout: the LSTM does so in six of the twelve years but falls below 50\% in 2015 and 2022. The ensemble's RMSE is higher than the zero forecast's in every year. Year-to-year variation in accuracy is of the same order as the differences between models, which is why the project averages the models instead of selecting a single one.

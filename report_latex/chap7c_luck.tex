@@ -1,0 +1,76 @@
+\chapter{Luck, Trust and the Profit Engine}\label{ch:luck}
+Every result so far uses one rebalance calendar and one neural seed. This chapter asks how much of those numbers is luck, removes that luck by averaging, and then uses what was learned to build a portfolio aimed at higher return.
+
+\section{Rebalance-Day Luck}
+The portfolio is reviewed every 21 trading days. The first review day is arbitrary: starting one day later gives the same strategy, the same models and the same costs, but a different set of trading days. There are 21 such calendars. The gap between them is called rebalance timing luck \cite{hoffstein2019}.
+\begin{figure}[H]\centering\DiagramLuck\caption{One strategy, 21 possible calendars. The average measures the strategy; the gap to the average measures luck.}\label{fig:luckidea}\end{figure}
+Let $R_s$ be the yearly net return when the first review falls on day $s$, and $\overline R$ the average of the 21. All 21 portfolios buy in on the first session, so only the review days differ. Then $\overline R$ describes the strategy, and $R_1-\overline R$ is the luck in the published result.
+
+\section{Results on All 21 Calendars}\label{sec:luckresults}
+The published main policy earned 10.57\%. Its average over 21 calendars is 8.98\%, so about 1.6 percentage points were good timing, and it ranks 5th of 21. One dollar ends anywhere between \$1.98 and \$3.77 depending only on the first review day (Figure~\ref{fig:luckfan}).
+\begin{figure}[H]\centering\includegraphics[width=0.98\textwidth]{luck_fan}\caption{The main policy on 21 calendars: wealth paths (left) and yearly return of each start (right).}\label{fig:luckfan}\end{figure}
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{4.2pt}\caption[{Every policy on 21 calendars, 2014--2025, after costs}]{Every policy on 21 calendars, 2014--2025, after costs. The interval is for the yearly return difference from the reference: \emph{No predictions} for the upper block, \emph{Equal split} for the lower block.}\label{tab:luck}
+\begin{tabular}{lrrrrrrr}\toprule
+\textbf{Policy} & \textbf{Start 1} & \textbf{Average} & \textbf{Range} & \textbf{Sharpe} & \textbf{Worst fall} & \textbf{Trades} & \textbf{95\% interval} \\ \midrule
+No predictions & 11.40\% & \textbf{11.51\%} & 11.3\%--11.8\% & 0.89 & -26.9\% & 0.6$\times$ & -- \\
+No doubt charge ($\kappa$=0) & 10.75\% & \textbf{8.80\%} & 6.7\%--11.4\% & 0.70 & -31.8\% & 9.7$\times$ & [-3.71\%, -1.28\%] \\
+Main policy ($\kappa$=0.5) & 10.57\% & \textbf{8.98\%} & 5.9\%--11.7\% & 0.73 & -31.0\% & 8.2$\times$ & [-3.37\%, -1.40\%] \\
+Strong doubt charge ($\kappa$=1) & 10.67\% & \textbf{9.73\%} & 7.8\%--13.0\% & 0.81 & -29.8\% & 5.6$\times$ & [-2.64\%, -0.94\%] \\
+Conviction-gated & 10.98\% & \textbf{9.13\%} & 6.2\%--12.2\% & 0.74 & -30.4\% & 7.9$\times$ & [-3.20\%, -1.30\%] \\
+Main policy + trust meter & 11.45\% & \textbf{11.50\%} & 11.2\%--11.7\% & 0.89 & -26.9\% & 0.6$\times$ & [-0.03\%, 0.02\%] \\
+21-day models & 11.36\% & \textbf{12.10\%} & 11.3\%--13.2\% & 0.88 & -30.2\% & 3.0$\times$ & [-0.70\%, 1.99\%] \\
+21-day models + trust meter & 11.27\% & \textbf{11.59\%} & 11.0\%--12.2\% & 0.92 & -26.7\% & 1.1$\times$ & [-0.59\%, 0.72\%] \\
+\midrule Equal split & 17.28\% & \textbf{17.15\%} & 17.0\%--17.3\% & 1.03 & -30.6\% & 0.6$\times$ & -- \\
+Profit engine & 18.49\% & \textbf{18.92\%} & 16.5\%--21.6\% & 0.95 & -37.0\% & 4.8$\times$ & [-2.30\%, 6.35\%] \\
+Profit engine + trust meter & 19.08\% & \textbf{19.81\%} & 17.3\%--22.0\% & 1.00 & -36.9\% & 3.2$\times$ & [-1.56\%, 7.07\%] \\
+\bottomrule\end{tabular}\end{table}
+Intervals resample 63-session blocks of the start-averaged daily difference, 4,000 times. Three conclusions follow.
+\begin{itemize}
+\item \textbf{The doubt charge survives.} Raising $\kappa$ from 0 to 1 cuts turnover on all 21 calendars, by 37.7\% to 47.4\% (average 42.3\%). It also raises the return on 19 of 21, but that gain is not proven: 0.75\% a year with interval [-0.30\%, 1.71\%].
+\item \textbf{The daily models cost money.} The main policy beats \emph{No predictions} on only 1 of 21 calendars, and the interval lies entirely below zero. This is a stronger statement than the inconclusive single-calendar test of Chapter~\ref{ch:robustness}.
+\item \textbf{Gating helps, but not enough.} The conviction-gated policy beats the base policy on 18 of 21 calendars and still trails the control.
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=0.98\textwidth]{luck_starts}\caption{Return of every policy on every calendar. A long bar means the result depends heavily on the review day.}\label{fig:luckstarts}\end{figure}
+
+\section{Day or Seed? Models Trained for 21 Days}
+Two further sources of doubt were tested together: the random seed of the networks, and the mismatch between daily forecasts and monthly decisions. Both horizons were trained with ten seeds and replayed on 21 calendars, which gives 210 backtests each. For the 21-day models the target is the return of the next 21 sessions, and a training row is used only after its whole 21-session outcome is known.
+\begin{figure}[H]\centering\includegraphics[width=0.98\textwidth]{luck_seeds}\caption{Ten seeds on 21 calendars. The band across seeds is thin; the movement across review days is large.}\label{fig:luckseeds}\end{figure}
+
+For the daily models, the review day moves the yearly return by 1.66 points (standard deviation) and the seed by only 0.10. Training for 21 days raises the average from 9.00\% to 12.09\% and shrinks the review-day effect to 0.52 points, because a forecast that covers the whole holding period does not go stale between reviews.
+
+\section{The Trust Meter}
+A forecast should be believed only as far as similar forecasts were right before. At each review the engine compares its own forecasts of the last two years with what happened and turns the answer into one number.
+\begin{formulabox}[Trust meter]
+\[ \theta_t=\min\!\left(1,\ \max\!\left(0,\ \frac{\sum_{s,i}\tilde x_{s,i}\,\tilde y_{s,i}}{\sum_{s,i}\tilde x_{s,i}^{2}}\right)\right),\qquad \text{forecast used}=\theta_t\,\tilde\mu_t . \]
+$\tilde x_{s,i}$: forecast 21-session return of stock $i$ minus the average of the 11 stocks. $\tilde y_{s,i}$: the same for the realized return. The sum runs over the last 504 sessions whose outcomes are complete, and $\theta_t=0$ until 252 of them exist.
+\end{formulabox}
+$\theta=1$ means past forecasts could be taken at face value and $\theta=0$ means they should be ignored. The meter can shrink a forecast but never enlarge it.
+\begin{figure}[H]\centering\includegraphics[width=0.98\textwidth]{luck_trust}\caption{The trust meter over time. The models earned trust up to 2021 and lost almost all of it from 2022.}\label{fig:lucktrust}\end{figure}
+
+For the daily models the meter stays near zero, so the main policy with the meter collapses to the control (11.50\% against 11.51\%). That is the desired behaviour: the engine stops paying for forecasts that do not work.
+
+\section{The Profit Engine}
+The robust policy keeps about a quarter of its money in cash because of the 12\% volatility ceiling, so it cannot match an equal split in a rising market. The profit engine changes the starting point. It is always invested, starts from the equal split and moves away from it only as far as the trust meter allows.
+\begin{figure}[H]\centering\DiagramProfit\caption{The profit engine. The result of each month feeds back into the trust given to the next forecast.}\label{fig:profitengine}\end{figure}
+
+\noindent\begin{minipage}{\textwidth}
+\begin{formulabox}[Profit engine]
+\[ \min_{w}\ \tfrac{\varphi}{2}\|w-p\|_2^2-\theta_t\,\tilde\mu_t^\top(w-p)+12c\,\|w-w^-\|_1\ \ \text{s.t.}\ \ \mathbf 1^\top w=0.998,\ 0\le w\le0.20,\ Gw\le0.40 . \]
+$p$: equal split. $\varphi$: price of moving away from it. $\tilde\mu_t$: yearly 21-day forecast minus the average stock, clipped at $\pm30\%$ first. $c$: trading cost. $G$: sector table. The remaining 0.2\% pays the fees.
+\end{formulabox}
+\end{minipage}
+
+\paragraph{How the settings were chosen.} A first version sized its tilts by the full past record of a signal. Signal (12-month momentum, the 21-day models, or both), doubt charge and $\varphi$ gave 27 candidates. The one with the highest average return on 2014--2021 was kept: the 21-day models with $\varphi=0.1$. On 2022--2025 this version earned 11.60\% against 17.69\% for the equal split. The trust meter defined above was then put in its place, once and with no further tuning. Because 2022--2025 had already been seen, those years are not a fresh test of the final version.
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4.5pt}\caption[{Profit engine with trust meter against an equal split, average of 21 calendars}]{Profit engine with trust meter against an equal split, average of 21 calendars. Pairs show engine / equal split.}\label{tab:profit}
+\begin{tabular}{lrrrrr}\toprule
+\textbf{Period} & \textbf{Engine} & \textbf{Equal split} & \textbf{Wins} & \textbf{Sharpe} & \textbf{Worst fall} \\ \midrule
+2014--2021 (chosen on) & \textbf{22.76\%} & 16.88\% & 21 of 21 & 1.13 / 0.99 & -36.9\% / -30.6\% \\
+2022--2025 (later years) & \textbf{14.11\%} & 17.69\% & 0 of 21 & 0.74 / 1.14 & -32.1\% / -16.7\% \\
+2014--2025 & \textbf{19.81\%} & 17.15\% & 21 of 21 & 1.00 / 1.03 & -36.9\% / -30.6\% \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.98\textwidth]{luck_profit}\caption{Profit engine, equal split and main policy: value of one dollar (left) and return by period (right).}\label{fig:luckprofit}\end{figure}
+
+\begin{insightbox}[Verdict on RQ6 and RQ7]
+RQ6: the review day matters far more than the seed, and one published backtest can flatter a strategy by more than a percentage point a year. RQ7: over the full period the profit engine earned 19.81\% a year against 17.15\%, and more than twice the main policy. It also took more risk, its Sharpe ratio is slightly lower, and it trailed the equal split on all 21 calendars after 2021. The interval for its lead, [-1.56\%, 7.07\%], includes zero. The gain is real in this archive but is not proven skill.
+\end{insightbox}
+The 21 calendars share one market history and the 11 stocks were chosen in hindsight. Averaging removes timing luck; it does not remove either of these limits.

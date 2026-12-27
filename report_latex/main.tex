@@ -74,11 +74,12 @@
 \newtcolorbox{theorembox}[1][]{
     enhanced,
     colback=blue!3!white,
-    colframe=blue!65!black,
+    colframe=blue!30!white,
+    coltitle=blue!65!black,
+    attach title to upper={\par\smallskip},
     arc=2.0mm,
     boxrule=0.8pt,
-    fonttitle=\bfseries\color{white},
-    coltitle=white,
+    fonttitle=\bfseries,
     title={#1},
     left=8pt, right=8pt, top=6pt, bottom=6pt,
     boxsep=1pt,
@@ -88,11 +89,12 @@
 \newtcolorbox{formulabox}[1][]{
     enhanced,
     colback=green!3!white,
-    colframe=green!50!black,
+    colframe=green!30!white,
+    coltitle=green!50!black,
+    attach title to upper={\par\smallskip},
     arc=2.0mm,
     boxrule=0.8pt,
-    fonttitle=\bfseries\color{white},
-    coltitle=white,
+    fonttitle=\bfseries,
     title={#1},
     left=8pt, right=8pt, top=6pt, bottom=6pt,
     boxsep=1pt,
@@ -102,11 +104,12 @@
 \newtcolorbox{insightbox}[1][]{
     enhanced,
     colback=orange!3!white,
-    colframe=orange!60!black,
+    colframe=orange!30!white,
+    coltitle=orange!60!black,
+    attach title to upper={\par\smallskip},
     arc=2.0mm,
     boxrule=0.8pt,
-    fonttitle=\bfseries\color{white},
-    coltitle=white,
+    fonttitle=\bfseries,
     title={#1},
     left=8pt, right=8pt, top=6pt, bottom=6pt,
     boxsep=1pt,
@@ -116,11 +119,12 @@
 \newtcolorbox{definitionbox}[1][]{
     enhanced,
     colback=gray!3!white,
-    colframe=gray!65!black,
+    colframe=gray!30!white,
+    coltitle=gray!65!black,
+    attach title to upper={\par\smallskip},
     arc=2.0mm,
     boxrule=0.8pt,
-    fonttitle=\bfseries\color{white},
-    coltitle=white,
+    fonttitle=\bfseries,
     title={#1},
     left=8pt, right=8pt, top=6pt, bottom=6pt,
     boxsep=1pt,
@@ -130,6 +134,7 @@
 % ==============================================================================
 % DOCUMENT BODY
 % ==============================================================================
+\input{diagrams}
 \begin{document}
 \pagestyle{plain}
 \include{frontmatter}
@@ -145,6 +150,7 @@
 \include{chap6_conviction}
 \include{chap7_robustness}
 \include{chap7b_gate}
+\include{chap7c_luck}
 \include{chap8_terminal}
 \include{chap9_conclusion}
 \appendix

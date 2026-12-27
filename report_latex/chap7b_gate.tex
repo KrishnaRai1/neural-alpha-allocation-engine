@@ -1,21 +1,25 @@
 \chapter{The Original Uncertainty-Gate Experiment}\label{ch:gate}
 Before the robust optimizer was built, the project tested a simpler policy: an inverse-volatility portfolio whose forecast tilt is scaled by measured reliability and whose exposure is scaled by a volatility target. This chapter records that experiment, because its negative result motivated the robust design.
+\section{Portfolio Construction of the Gate}
+The starting score is inverse trailing asset volatility. A bounded exponential of forecast return divided by volatility tilts that score. In the gated portfolio, realized reliability multiplies the tilt. Standalone model portfolios use full conviction for comparison.
+
+A water-filling normalization caps each desired risky weight at 20\%. The uncertainty multiplier then scales total risky exposure and leaves cash. The rule is long-only and unlevered. It is not an exact maximum-Sharpe or mean-CVaR optimizer.
+
+The uncertainty multiplier is 0.25 + 0.75 / (1 + mean(error width / asset volatility)). Larger normalized errors reduce equity exposure. A desired volatility ceiling can reduce it further. Cash earns zero.
+
+Desired weights blend with current holdings. Market drift and partial adjustment can exceed a desired asset cap between reviews. The 20\% cap applies to fresh desired risky allocations, not an always-binding daily hard limit.
 \section{Volatility and Tail-Risk Controls}
 Ex ante variance uses trailing covariance blended 70/30 with its diagonal. A desired 12\% annual volatility ceiling scales the risky portfolio down and never leverages upward. The ceiling acts before partial adjustment, so realized volatility is not guaranteed to stay below 12\%.
 
 Cash and delayed adjustment make the policy path dependent. A sudden shock can raise risk before the next review. The report measures realized volatility, drawdown, equity beta and expected shortfall rather than treating a target as an achieved result.
 
 Expected shortfall is the mean daily return below the empirical fifth percentile. It is descriptive, not a forecast of worst possible loss. The passport adds hypothetical gap shocks to make concentration reviewable.
-
-Production use would require hard limits, liquidity checks, sector aggregation, stale-data stops and broker reconciliation. This historical engine does not implement those operational controls.
 \section{Trading Friction and No-Trade Logic}
 Portfolios rebalance every 21 evaluation sessions. Holdings drift between reviews. The gated and volatility-controlled portfolios blend desired allocations halfway with pretrade holdings; an L1 distance below 3\% suppresses a trade.
 
 The base fee is ten basis points per unit of absolute traded weight. Both buys and sells contribute. L1 turnover is not divided by two. The convention is explicit so the cost can be reconciled against the ledger.
 
 A fixed-point budget update finances fees from cash and slightly scales fully invested desired positions. This avoids implicit borrowing to pay costs. Net return is gross weighted asset return minus the cost fraction of starting NAV.
-
-Cost stresses hold the measured holdings path fixed. They do not rerun decisions or model market impact. A capacity study would require spreads, volume, participation constraints and capital-dependent slippage.
 \section{Benchmarks and Counterfactuals}
 Equal weighting is a demanding comparator in a rising stock archive. Inverse volatility asks whether risk allocation alone explains the result. Momentum uses historical returns without neural training. Ridge, LSTM and Transformer isolate individual forecasts under a common allocation rule.
 
@@ -24,7 +28,7 @@ The ensemble averages the three predictions. The uncertainty gate adds reliabili
 The gate-matched inverse-volatility control applies the same uncertainty exposure, risk target, partial adjustment and deadband without any forecast tilt. Its return difference from the gate is the appropriate incremental forecast comparison.
 
 Two ablations remove costs or the desired volatility ceiling. A volatility-targeted inverse portfolio removes uncertainty-based cash reduction. These are specified controls rather than a search from which the most attractive result is declared the winner.
-\begin{table}[H]\centering\footnotesize\caption{Original gate experiment and benchmarks, full out-of-sample period.}\label{tab:orig}
+\begin{table}[H]\centering\footnotesize\caption[{Original gate experiment and benchmarks, full out-of-sample period.}]{Original gate experiment and benchmarks, full out-of-sample period.}\label{tab:orig}
 \begin{tabular}{lrrrr}\toprule
 \textbf{Portfolio} & \textbf{CAGR} & \textbf{Volatility} & \textbf{Sharpe} & \textbf{Max DD} \\ \midrule
 Equal weight & 17.28\% & 16.69\% & 1.039 & -30.45\% \\
@@ -46,29 +50,21 @@ The primary gate returns 7.70\% annually at 8.55\% volatility, with Sharpe 0.911
 Gate maximum drawdown is -17.28\%, against -30.45\% for equal weighting. This is downside moderation with substantial cash. Matched controls attribute nearly all behavior to the allocation policy.
 
 CAGR compounds net returns using 252 sessions per year. Volatility uses sample daily standard deviation. Sharpe assumes zero risk-free return, consistent with zero cash yield. Drawdown includes capital before the first return.
-
-The 2022-2025 slice applies the fixed recipe to the final four archive years. It is retrospective because those observations existed when the rebuild was designed. Annual models continue to use only prior-year targets.
-
-This checks behavior across a later time interval, not a sealed investment test. Differences can reflect exposure, sector composition and a small number of market episodes.
-
-Prospective claims require a frozen specification, recorded start date, archived incoming data and untouched forward evaluation. There are no live brokerage returns or future observations in this study.
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{equity}\caption{Net wealth of the original gate experiment and benchmarks.}\label{fig:equity}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{gate}\caption{Reliability-driven gate exposure through time.}\label{fig:gatefig}\end{figure}
+\begin{figure}[H]\centering\begin{minipage}[t]{0.485\textwidth}\centering\includegraphics[width=\linewidth]{equity}\caption{Net wealth of the original gate experiment and benchmarks.}\label{fig:equity}\end{minipage}\hfill\begin{minipage}[t]{0.485\textwidth}\centering\includegraphics[width=\linewidth]{gate}\caption{Reliability-driven gate exposure through time.}\label{fig:gatefig}\end{minipage}\end{figure}
 \section{Ablation of Allocation Controls}
 The no-cost variant isolates fee drag, while the no-volatility variant separates risk targeting from uncertainty exposure. The matched inverse control removes only the forecast tilt.
 
 The near equality of the gate and matched control is the central attribution finding. Lower drawdown cannot be credited to neural intelligence when reduced equity participation explains it.
 
 Risk control can reduce loss and also reduce participation in a recovery. Partial adjustment makes both effects persistent. No variant is declared optimal from this retrospective table.
-\begin{figure}[H]\centering\includegraphics[width=0.7\textwidth]{frontier}\caption{Return--volatility comparison of the original policies.}\label{fig:frontier}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{weights}\caption{Historical gate holdings; cash changes participation in the equity market.}\label{fig:weights}\end{figure}
+\begin{figure}[H]\centering\begin{minipage}[t]{0.485\textwidth}\centering\includegraphics[width=\linewidth]{frontier}\caption{Return--volatility comparison of the original policies.}\label{fig:frontier}\end{minipage}\hfill\begin{minipage}[t]{0.485\textwidth}\centering\includegraphics[width=\linewidth]{weights}\caption{Historical gate holdings; cash changes participation in the equity market.}\label{fig:weights}\end{minipage}\end{figure}
 \section{Calendar and Regime Interpretation}
 Calendar-year results ensure that full-period CAGR is not the only evidence. The annual appendix shows each year, every strategy return, the primary capital paths and the training window.
 
 Years are descriptive partitions, not inferred market regimes. The engine does not fit a hidden Markov model or use future regime labels. Volatility and uncertainty can change within a year.
 
 The 2020 shock and subsequent recovery illustrate why a desired risk ceiling does not fix realized outcomes. A policy may reduce exposure after volatility rises and then miss part of the recovery. The tradeoff belongs in the path evidence.
-\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{annual}\caption{Calendar-year returns of the original policies.}\label{fig:annualfig}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.5\textwidth]{annual}\caption{Calendar-year returns of the original policies.}\label{fig:annualfig}\end{figure}
 \begin{insightbox}[Why the robust optimizer replaced the gate]
 Mean measured reliability is about 0.0002, so the gate almost eliminates the forecast tilt and its path nearly coincides with its matched inverse-volatility control. The gate is a useful diagnostic but cannot answer how much active exposure is justified once uncertainty, mandate limits and costs enter together. The robust program of Chapter~\ref{ch:robust} answers that question directly.
 \end{insightbox}

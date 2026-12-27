@@ -1,0 +1,148 @@
+{
+  "design": "Retrospective. Settings fixed before 21-session and multi-seed results were seen, except the guarded follow-up",
+  "starts": 21,
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "trust_lookback": 504,
+  "trust_minimum": 252,
+  "block_sessions": 63,
+  "replicates": 4000,
+  "turnover_cut_min": 0.37662100045214697,
+  "turnover_cut_mean": 0.42348115230697114,
+  "turnover_cut_max": 0.4738126179192118,
+  "k1_beats_k0": 19,
+  "k1_minus_k0_mean": 0.007497046402025176,
+  "k1_minus_k0_ci95": [
+    -0.0030065197581822566,
+    0.017103049535240025
+  ],
+  "profit": {
+    "signal": "models",
+    "kappa": 0.0,
+    "tracking": 0.1,
+    "candidates": 27,
+    "rule": "highest 2014-2021 mean CAGR over 21 starts; 2022-2025 then scored once",
+    "follow_up": "guarded: same settings plus the pre-set trust meter, run once after 2022-2025 had been seen",
+    "growth": {
+      "full": {
+        "cagr": 0.18921190612015024,
+        "equal_cagr": 0.17146605619210195,
+        "sharpe": 0.9540586871089946,
+        "equal_sharpe": 1.0308566685071698,
+        "drawdown": -0.37015829017668356,
+        "equal_drawdown": -0.3057330536986218,
+        "volatility": 0.20333795385068654,
+        "equal_volatility": 0.16713037876164724,
+        "wins": 19,
+        "active_ci95": [
+          -0.02295782606270909,
+          0.06350570677620052
+        ]
+      },
+      "development": {
+        "cagr": 0.22745895206334676,
+        "equal_cagr": 0.16878417964075107,
+        "sharpe": 1.1252290814034551,
+        "equal_sharpe": 0.9867326192506702,
+        "drawdown": -0.37015829017668356,
+        "equal_drawdown": -0.3057330536986218,
+        "volatility": 0.20006095460030174,
+        "equal_volatility": 0.17336575880379027,
+        "wins": 21,
+        "active_ci95": [
+          0.01541516481829752,
+          0.09747183259464076
+        ]
+      },
+      "holdout": {
+        "cagr": 0.11603287620720373,
+        "equal_cagr": 0.17687897267000877,
+        "sharpe": 0.6261447980831714,
+        "equal_sharpe": 1.1353463860475626,
+        "drawdown": -0.3394861101643417,
+        "equal_drawdown": -0.16727356535605176,
+        "volatility": 0.20976120020154262,
+        "equal_volatility": 0.15391089331776614,
+        "wins": 0,
+        "active_ci95": [
+          -0.12893209853129373,
+          0.054247022978311854
+        ]
+      }
+    },
+    "guarded": {
+      "full": {
+        "cagr": 0.1981224578974369,
+        "equal_cagr": 0.17146605619210195,
+        "sharpe": 0.996372629466077,
+        "equal_sharpe": 1.0308566685071698,
+        "drawdown": -0.36930331405575734,
+        "equal_drawdown": -0.3057330536986218,
+        "volatility": 0.2020242947682574,
+        "equal_volatility": 0.16713037876164724,
+        "wins": 21,
+        "active_ci95": [
+          -0.015621156089631995,
+          0.07070290839240824
+        ]
+      },
+      "development": {
+        "cagr": 0.22757253884936715,
+        "equal_cagr": 0.16878417964075107,
+        "sharpe": 1.130836183962926,
+        "equal_sharpe": 0.9867326192506702,
+        "drawdown": -0.36930331405575734,
+        "equal_drawdown": -0.3057330536986218,
+        "volatility": 0.19891026282332028,
+        "equal_volatility": 0.17336575880379027,
+        "wins": 21,
+        "active_ci95": [
+          0.014789935455168738,
+          0.09780039092687388
+        ]
+      },
+      "holdout": {
+        "cagr": 0.14107758410025506,
+        "equal_cagr": 0.17687897267000877,
+        "sharpe": 0.7382918609410607,
+        "equal_sharpe": 1.1353463860475626,
+        "drawdown": -0.32123018913147905,
+        "equal_drawdown": -0.16727356535605176,
+        "volatility": 0.20815465900750893,
+        "equal_volatility": 0.15391089331776614,
+        "wins": 0,
+        "active_ci95": [
+          -0.10621593721264508,
+          0.07807110523592761
+        ]
+      }
+    }
+  },
+  "seed_study": {
+    "1": {
+      "start_sd": 0.016632773301317866,
+      "seed_sd": 0.0009761961671940204,
+      "low": 0.053501061946856554,
+      "high": 0.12157995312209202,
+      "mean": 0.0900288032181546
+    },
+    "21": {
+      "start_sd": 0.005229608064638907,
+      "seed_sd": 0.0007178009062133099,
+      "low": 0.1099632507446282,
+      "high": 0.13508402305991418,
+      "mean": 0.12088132983898774
+    }
+  },
+  "note": "The 21 starts share one market history, so they are not independent samples."
+}

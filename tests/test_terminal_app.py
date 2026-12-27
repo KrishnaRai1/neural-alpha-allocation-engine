@@ -1,0 +1,21 @@
+"""Every workspace of the research terminal renders, including Luck & Profit."""
+from pathlib import Path
+import pytest
+from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).resolve().parents[1] / 'dashboards' / 'app.py')
+PAGES = ['Overview', 'Allocation desk', 'Conviction lab', 'Luck', 'Mathematics', 'Models', 'Evidence']
+
+
+@pytest.mark.parametrize('page', PAGES)
+def test_workspace_renders(page):
+    app = AppTest.from_file(APP, default_timeout=90).run()
+    assert app.sidebar.radio[0].options and len(app.sidebar.radio[0].options) == len(PAGES)
+    app.sidebar.radio[0].set_value(page).run()
+    assert not app.exception
+    if page == 'Luck':
+        assert '21 parallel portfolios' in [t.label for t in app.tabs]
+        box = next(b for b in app.selectbox if b.label == 'Portfolio' and b.value == 'k05')
+        for key in ('growth', 'guarded', 'control'):
+            box.set_value(key).run()
+            assert not app.exception

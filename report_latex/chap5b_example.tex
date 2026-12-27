@@ -2,7 +2,7 @@
 This chapter follows one decision end to end, so that every quantity in Chapters 3 and 5 can be seen with real numbers. The decision is the review of 2025-12-10, starting from an equal-weight book, with the base mandate ($\kappa=0.5$, 10 bp, 20\% asset cap, 40\% sector cap, 12\% volatility ceiling).
 \section{Inputs}
 The covariance uses the 252 sessions ending two sessions before the decision; the forecast is the ensemble output for the session; $q$ uses the matured residuals of the previous year. Table~\ref{tab:example} lists every input and the resulting decision.
-\begin{table}[H]\centering\footnotesize\caption{Worked decision: inputs, hurdle and proposed trades.}\label{tab:example}
+\begin{table}[H]\centering\footnotesize\caption[{Worked decision: inputs, hurdle and proposed trades.}]{Worked decision: inputs, hurdle and proposed trades.}\label{tab:example}
 \begin{tabular}{lrrrrrrr}\toprule
 \textbf{Asset} & \textbf{$\hat\mu$} & \textbf{$q$} & \textbf{$h$} & \textbf{CR} & \textbf{Current} & \textbf{Proposed} & \textbf{Trade} \\ \midrule
 AAPL & +30.0\% & 32.9\% & 17.7\% & 0.32 & 9.1\% & 6.4\% & -2.7\% \\
@@ -20,7 +20,7 @@ IBM & +30.0\% & 30.4\% & 16.4\% & 0.34 & 9.1\% & 6.8\% & -2.3\% \\
 
 \section{Solution and Explanation}
 The solver converged in 10 iterations with minimum constraint slack -7.4e-11. Estimated volatility of the proposal is 12.0\% against the 12\% ceiling; residual cash is 2.0\%, and traded NAV is 32.4\%.
-\begin{table}[H]\centering\small\caption{Objective decomposition of the proposal (annualized units).}\label{tab:terms}
+\begin{table}[H]\centering\small\caption[{Objective decomposition of the proposal (annualized units).}]{Objective decomposition of the proposal (annualized units).}\label{tab:terms}
 \begin{tabular}{lr}\toprule
 \textbf{Term} & \textbf{Value} \\ \midrule
 Risk penalty $\frac\gamma2w^\top\Sigma w$ & 0.0216 \\
@@ -31,4 +31,4 @@ Trading penalty $12c\|w-w^-\|_1$ & 0.0039 \\
 \textbf{Total} & \textbf{-0.0065} \\
 \bottomrule\end{tabular}\end{table}
 
-Assets whose conviction ratio is below one have little forecast reward to offset their uncertainty charge, so the optimizer keeps them close to the inverse-volatility reference; assets above the hurdle receive the largest tilts, bounded by the 20\% asset cap and the sector caps. The improvement over the feasible anchor (the current book scaled into the constraint set) is 0.0759 in objective units, which is modelled utility, not a profit forecast. The terminal's Allocation desk reproduces exactly this calculation and exports it as a decision certificate.
+AMZN is the only asset above its hurdle ($CR=2.92$), and its negative forecast takes the position from 9.1\% to zero. AAPL, GOOGL and IBM have ratios below one and settle at their inverse-volatility reference weights. JNJ and PG also have ratios below one, yet they rise above their reference weights of 10.8\% and 11.1\%. Both combine a positive forecast with low volatility and a small uncertainty radius, so they are the cheapest use of the risk budget. CR ignores the risk terms and cannot show this, which is why it is treated as a heuristic. The improvement over the feasible anchor (the current book scaled into the constraint set) is 0.0759 in objective units, which is modelled utility, not a profit forecast. The terminal's Allocation desk reproduces exactly this calculation and exports it as a decision certificate.

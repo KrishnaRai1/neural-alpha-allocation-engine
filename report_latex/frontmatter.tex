@@ -67,18 +67,13 @@ A forecast can be statistically defensible and still be too weak to pay for the 
 
 Forecast skill is weak: the best directional accuracy is 51.8\% and no model beats a zero forecast in root-mean-square error by more than a rounding error. Uncertainty restraint is nevertheless effective as a trading-intensity control: raising the penalty from $\kappa=0$ to $\kappa=1$ cuts annual turnover from 9.32 to 5.81 times NAV ($-37.7\%$) and maximum drawdown from 20.60\% to 18.24\% at an almost unchanged CAGR. A matched risk-only optimizer earns 11.40\% against 10.57\% for the base robust policy, and a paired 21-session block bootstrap places the annual difference in [-3.54\%, 1.89\%]; incremental neural alpha is therefore not established.
 
-The novel element is an \emph{alpha hurdle} $h_i=12c+\kappa q_i$, derived from the optimizer's first-order condition, and a \emph{conviction ratio} measuring how far a forecast clears it. A conviction audit over 32,296 asset-date forecasts finds that higher-conviction forecasts were \emph{less} reliable (high-minus-low 21-session outcome -0.18\%, 95\% interval [-0.33\%, -0.03\%]). A conviction-gated policy that trades only forecasts clearing the hurdle earns 10.98\% net CAGR (Sharpe 0.90) with lower turnover, but its gain is not monotonic in the threshold and is offered as a hypothesis for forward testing. A six-workspace Streamlit terminal turns the engine into an analyst tool that exports a dated decision certificate for every proposal.
+The novel element is an \emph{alpha hurdle} $h_i=12c+\kappa q_i$, derived from the optimizer's first-order condition, and a \emph{conviction ratio} measuring how far a forecast clears it. A conviction audit over 32,296 asset-date forecasts finds that higher-conviction forecasts were \emph{less} reliable (high-minus-low 21-session outcome -0.18\%, 95\% interval [-0.33\%, -0.03\%]). A conviction-gated policy that trades only forecasts clearing the hurdle earns 10.98\% net CAGR (Sharpe 0.90) with lower turnover, but its gain is not monotonic in the threshold. A seven-workspace Streamlit terminal turns the engine into an analyst tool that exports a dated decision certificate for every proposal.
+
+A final audit asks how much of these numbers is luck. The same strategy is replayed on all 21 possible rebalance days and with ten neural seeds. The published 10.57\% was a favourable day: the average over the 21 days is 8.98\%, against 11.51\% without predictions. The saving in turnover survives on every day. Models trained for the 21-day decision horizon and a \emph{trust meter}, which scales each forecast by its own recent record, then drive a fully invested \emph{profit engine}. It averages 19.81\% a year against 17.15\% for an equal split, but all of its lead was earned before 2022 and its 95\% interval [-1.56\%, 7.07\%] includes zero, so it is reported as a higher-return, higher-risk design and not as proven skill.
 
 \vspace{0.3cm}
 \begin{center}
-\begin{tikzpicture}[node distance=0.35cm,box/.style={draw=blue!60!black,fill=blue!5,rounded corners,align=center,font=\scriptsize,minimum height=1cm,text width=2.0cm}]
-\node[box](a){\textbf{Market Data}\\11 equities\\2010--2025};
-\node[box,right=of a](b){\textbf{Forecasts}\\Ridge · LSTM\\Transformer};
-\node[box,right=of b](c){\textbf{Robust Optimizer}\\uncertainty +\\cost penalties};
-\node[box,right=of c](d){\textbf{Alpha Hurdle}\\conviction audit\\gated policy};
-\node[box,right=of d](e){\textbf{Terminal}\\decision\\certificate};
-\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);\draw[->,thick](c)--(d);\draw[->,thick](d)--(e);
-\end{tikzpicture}
+\DiagramPipeline
 \end{center}
 \newpage
 \thispagestyle{plain}
@@ -93,9 +88,12 @@ I am thankful to my family and friends for their constant support during the lon
 \noindent\begin{minipage}[t]{0.45\textwidth}Date: April 2027\\Place: Kharagpur\end{minipage}\hfill
 \begin{minipage}[t]{0.5\textwidth}\raggedleft\textbf{Rai Krishna}\\Roll No: 23CH3FP03\\Department of Chemical Engineering\\Indian Institute of Technology Kharagpur\end{minipage}
 \newpage
+\begingroup\setstretch{0.88}
 \tableofcontents
+\def\clearpage{\par\vspace{38pt}}
 \listoffigures
 \listoftables
+\endgroup
 \chapter*{Abbreviations}\addcontentsline{toc}{chapter}{Abbreviations}
 \begin{tabular}{ll}
 \textbf{CAGR} & Compound annual growth rate\\
@@ -110,6 +108,7 @@ I am thankful to my family and friends for their constant support during the lon
 \textbf{SR} & Sharpe ratio (zero risk-free rate)\\
 \textbf{bp} & Basis point, 0.01\%\\
 \end{tabular}
+\begingroup\def\clearpage{\par\vspace{38pt}}
 \chapter*{Symbols and Notation}\addcontentsline{toc}{chapter}{Symbols and Notation}
 \begin{tabular}{ll}
 $w,\ w^-$ & Proposed and current (drifted) risky weights, $n=11$\\
@@ -125,4 +124,6 @@ $a=w-b$ & Active position\\
 $h_i$ & Alpha hurdle $12c+\kappa q_i$\\
 $CR_i$ & Conviction ratio $|\hat\mu_i-\bar{\hat\mu}|/h_i$\\
 $\rho_t$ & Forecast reliability versus a zero forecast\\
-\end{tabular}
+$\theta_t$ & Trust meter: how far past forecasts could be believed, 0 to 1\\
+$p,\ \varphi$ & Equal-split portfolio and its tracking weight (profit engine)\\
+\end{tabular}\par\endgroup

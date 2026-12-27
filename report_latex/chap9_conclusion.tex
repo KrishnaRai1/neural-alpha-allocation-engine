@@ -4,23 +4,21 @@
 \begin{tabularx}{\textwidth}{lXX}\toprule
 \textbf{Area} & \textbf{Limitation} & \textbf{Next experiment}\\\midrule
 Universe & Eleven surviving large caps chosen in hindsight & Point-in-time universe with delistings\\
-Design & Retrospective, fixed settings, one neural seed & Repeat seeds; sealed forward test\\
-Horizon & Daily-return models, monthly decisions & Train at the 21-session horizon\\
+Design & Retrospective; 21 start days and ten seeds, but only one market history & Sealed forward test on 2026 data\\
+Profit engine & Settings chosen on 2014--2021; trust meter added after 2022--2025 was seen & Freeze it and score it on new data\\
 Uncertainty & Heuristic radius, no coverage guarantee & Adaptive conformal uncertainty sets \cite{gibbs2021}\\
 Execution & Adjusted-close proxy fills, proportional costs & Liquidity, impact and capacity models\\\bottomrule
 \end{tabularx}\end{table}
 The principal limitation is that useful neural alpha is not established. The reliability score rarely supports a material tilt and the matched simple portfolio is nearly identical. This negative result should be preserved rather than hidden.
 
 Data limitations include surviving-universe selection, one country, revised adjusted prices and no executable quotes. Legacy news is excluded because an investable publication/ingestion timeline has not been established. FinBERT is not an active source of measured returns.
-
-Model limits include one seed, a fixed compact specification, daily targets, a heuristic allocator and empirical intervals without conditional guarantees. This does not establish model-class superiority or impossibility.
-
-Next experiments should be registered before new results: multiple seeds, a point-in-time universe, raw next-open fills, a static matched equity/cash baseline, timestamped sentiment and a frozen prospective paper portfolio.
 \section{Conclusions}
 \begin{enumerate}
-\item \textbf{Restraint works.} Uncertainty-aware optimization cuts turnover by 37.7\% ($\kappa$ 0$\to$1) and the worst drawdown by 2.4 percentage points at negligible CAGR cost; turnover falls monotonically across $\kappa\in[0,2]$.
-\item \textbf{Magnitude misleads.} Forecasts that clear their alpha hurdle were less reliable (high$-$low -0.18\%, CI [-0.33\%, -0.03\%]). Desks that scale positions by forecast size should be cautious.
-\item \textbf{Alpha unproven, tool useful.} The neural policy does not beat the zero-alpha control (CI [-3.54\%, 1.89\%]). The gated policy (10.98\%) is promising but non-monotone. The terminal makes every decision inspectable and reproducible.
+\item \textbf{Restraint works.} Uncertainty-aware optimization cuts turnover by 37.7\% ($\kappa$ 0$\to$1) at negligible CAGR cost, and falls monotonically across $\kappa\in[0,2]$. Over 21 rebalance days the cut is between 37.7\% and 47.4\%, with no exception.
+\item \textbf{Magnitude misleads.} Forecasts that clear their alpha hurdle were less reliable (high$-$low -0.18\%, CI [-0.33\%, -0.03\%]). Scaling positions by forecast size is risky.
+\item \textbf{The daily models did not add return.} On one calendar the gap to the zero-alpha control was inconclusive (CI [-3.54\%, 1.89\%]). Averaged over 21 calendars it is negative (CI [-3.37\%, -1.40\%]), and the gated policy (9.13\%) does not close it.
+\item \textbf{One backtest can mislead.} The rebalance day alone moves the main policy's return between 5.86\% and 11.73\%; the neural seed hardly matters.
+\item \textbf{More return is possible, but not yet proven.} The profit engine averages 19.81\% against 17.15\% for an equal split, with deeper falls, and it trailed after 2022. The terminal and the luck screen make every one of these decisions inspectable.
 \end{enumerate}
 \begin{insightbox}[Concluding remark]
 The work of this project is not a claim of alpha. It is a disciplined decision engine, a new diagnostic for when a forecast is worth trading, and an honest decomposition showing which parts of a neural portfolio actually help.

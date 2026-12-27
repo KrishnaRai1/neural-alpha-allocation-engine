@@ -21,6 +21,8 @@ from pptx.enum.text import PP_ALIGN
 from pptx.enum.shapes import MSO_SHAPE
 D=content.D;F=content.F;R=content.R;SANS=content.SANS;BOLD=content.BOLD
 NAVY='#1f3864';RULE='#2f5597';INK='#1a1a1a';RED='#c00000';BLUE='#a9c4eb';BLUE2='#dae6f5';GREY='#d9d9d9';PANEL='#f2f2f2';TEAL='#1f6e8c';MUTED='#7f7f7f';WHITE='#ffffff';GREEN='#2e7d32';AMBER='#b8860b';PURPLE='#7e57c2'
+HEAD='#dae6f5'  # light table header; LIGHT maps an accent to its pale bar
+LIGHT={RULE:'#a9c4eb',GREEN:'#b7ddb9',RED:'#f2b8b8',AMBER:'#ebd79b'}
 summ=pd.read_csv(R/'robust_summary.csv');full=summ[summ.period=='Full OOS'].set_index('strategy')
 ev=json.loads((R/'conviction_evidence.json').read_text());aud=pd.read_csv(R/'conviction_audit.csv');rev=json.loads((R/'robust_evidence.json').read_text())
 sens=pd.read_csv(R/'sensitivity.csv');fm=pd.read_csv(R/'forecast_metrics.csv').set_index('model')
@@ -95,10 +97,10 @@ class Deck:
     def table(self,x,y,w,headers,rows,colw=None,rh=19,size=9.5,highlight=None):
         colw=colw or [w/len(headers)]*len(headers);cy=y
         for r,row in enumerate([headers]+rows):
-            fill=TEAL if r==0 else ('#f8d7da' if highlight is not None and r-1==highlight else (PANEL if r%2 else WHITE))
+            fill=HEAD if r==0 else ('#f8d7da' if highlight is not None and r-1==highlight else (PANEL if r%2 else WHITE))
             self.box(x,cy,w,rh,fill);cx=x
             for c,cell in enumerate(row):
-                self.text(f'<b>{cell}</b>' if r==0 or c==0 else str(cell),cx+6,cy+3.5,colw[c]-8,rh-4,size,color=WHITE if r==0 else INK);cx+=colw[c]
+                self.text(f'<b>{cell}</b>' if r==0 or c==0 else str(cell),cx+6,cy+3.5,colw[c]-8,rh-4,size,color=INK);cx+=colw[c]
             cy+=rh
         return cy
     def new(self,title,notes=''):
@@ -220,7 +222,7 @@ def deck():
     d.table(14,362,560,['Policy','CAGR','Vol.','Sharpe','Max DD','Turnover'],[[p,pc(full.loc[p,'cagr']),pc(full.loc[p,'volatility']),f"{full.loc[p,'sharpe']:.2f}",pc(full.loc[p,'max_drawdown']),f"{full.loc[p,'annual_turnover']:.2f}×"] for p in pol],[150,80,80,70,90,90],20,9.5)
     d.heading('Three Findings',590,56,350)
     for i,(h,t,c) in enumerate([('Restraint controls trading','κ 0 → 1 cuts annual turnover 9.32× → 5.81× (−37.7%) and max drawdown 20.60% → 18.24%, while CAGR moves only 10.75% → 10.67%.',GREEN),('Neural alpha is not established',f'The zero-alpha control earns 11.40% vs 10.57%. Paired 21-session block interval for the annual difference: [{blo:+.2%}, {bhi:+.2%}], which spans zero.',RED),('Costs bite',f'At 50 bp the re-optimized policy trades less (6.72×) but CAGR falls to 7.94%: 2.6 pp that adaptation cannot remove.',RULE)]):
-        y=80+i*142;d.box(590,y,352,132,PANEL);d.box(590,y,4,132,c);d.text(f'<b>{h}</b>',602,y+8,330,18,11.5,color=c);d.text(t,602,y+30,332,96,10.5,auto=True,align='justify')
+        y=80+i*142;d.box(590,y,352,132,PANEL);d.box(590,y,4,132,LIGHT[c]);d.text(f'<b>{h}</b>',602,y+8,330,18,11.5,color=c);d.text(t,602,y+30,332,96,10.5,auto=True,align='justify')
     d.text('<b>Conclusion:</b> H0 rejected for turnover; neural contribution inconclusive.',590,508-4,352,12,8.5)
     # 9 kappa sensitivity -----------------------------------------------------
     d.new('Experiment 3 — Uncertainty Penalty κ: Ablation and Sweep',notes='Monotone turnover, non-monotone return.')
@@ -238,11 +240,12 @@ def deck():
         y=86+i*70;d.box(300,y,640,64,PANEL);d.pic(eq('h'+nm,tex,14),308,y+4,620,36,align='left',scale=0.25);d.text(f'<i>{cap}</i>',308,y+44,620,16,8.8,color='#3b3b3b')
     d.pic('hurdle_map',14,300,560,206)
     d.box(590,300,352,206,PANEL);d.heading('How an analyst uses it',602,308,330)
-    d.text(f'Each bar is an asset’s absolute active forecast on the final review date; the orange tick is its hurdle. Green bars can pay for their own trade; grey bars cannot move the book.<br/><br/>Across all asset-dates, <b>{ev["share_above_hurdle"]:.0%}</b> of forecasts clear the hurdle at κ = 0.5 and 10 bp. Raising κ or costs lifts every hurdle and shrinks the tradable set — visible live in the Conviction Lab.',602,330,332,170,10.5,align='justify',auto=True)
+    d.text(f'Each bar is an asset’s absolute active forecast on the final session; the orange tick is its hurdle. Green bars can pay for their own trade; grey bars cannot move the book.<br/><br/>Across all asset-dates, <b>{ev["share_above_hurdle"]:.0%}</b> of forecasts clear the hurdle at κ = 0.5 and 10 bp. Raising κ or costs lifts every hurdle and shrinks the tradable set — visible live in the Conviction Lab.',602,330,332,170,10.5,align='justify',auto=True)
     # 11 conviction audit ------------------------------------------------------
     d.new('Experiment 6 — Conviction Audit: Results',notes='Inverse relationship; interval below zero.')
     d.pic('conviction_audit',14,54,600,215)
-    d.table(14,282,600,['Conviction bucket','Forecasts','Hit rate','Mean signed 21-session return'],[[r.bucket,f'{int(r.n):,}',f'{r.hit_rate:.1%}',f'{r.mean_signed_21d:+.3%}'] for r in aud.itertuples()],[140,120,120,220],24,10.5,highlight=3)
+    d.table(14,282,600,['Conviction bucket','Forecasts','Hit rate','Mean signed 21-session return'],[[r.bucket.replace('<','&lt;'),f'{int(r.n):,}',f'{r.hit_rate:.1%}',f'{r.mean_signed_21d:+.3%}'] for r in aud.itertuples()],[140,120,120,220],24,10.5,highlight=3)
+    d.text('Excludes 1,122 forecasts with zero conviction (all 11 assets at the same 30% cap); audited total 32,296.',20,402,588,10,7,color='#3b3b3b')
     d.box(14,412,600,94,PANEL);d.text(f'<b><font color="#c00000">Method.</font></b> For every session and asset, CR is computed from information at the decision date, and the realized 21-session return of that asset (demeaned across assets) is signed by the direction of its forecast tilt. High-minus-low uses 63-session blocks because forward windows overlap.',26,420,576,80,10,align='justify',auto=True)
     d.heading('The Central Measurement',630,56,310)
     for i,(v,l) in enumerate([(f'{ev["corr_conviction_vs_signed_return"]:+.3f}','correlation of conviction with outcome'),(f'{ev["hi_minus_lo_mean_21d"]:+.2%}','high − low conviction, per 21 sessions'),(f'[{lo:+.2%}, {hi:+.2%}]','95% block-bootstrap interval')]):
@@ -256,7 +259,7 @@ def deck():
     if (F/'sens_threshold.png').exists():d.pic(F/'sens_threshold.png',14,272,560,170)
     d.table(590,58,352,['Threshold','CAGR','Sharpe','Max DD','Turnover'],[[f'{r.value:.2f}'+(' (base)' if r.value==0 else ''),pc(r.cagr),f'{r.sharpe:.2f}',pc(r.max_drawdown),f'{r.annual_turnover:.2f}×'] for r in ts.itertuples()],[82,70,60,70,70],21,9.5,highlight=3)
     d.box(590,232,352,90,BLUE2);d.text(f'<b>Mechanism.</b> Set the active forecast of every asset with CR &lt; threshold to the cross-sectional mean, then solve the identical problem. Threshold 1 follows from the hurdle definition — nothing is tuned.',600,240,332,76,10,auto=True,align='justify')
-    d.box(590,330,352,112,PANEL);d.box(590,330,4,112,AMBER);d.text(f'<b><font color="#b8860b">Honest reading.</font></b> At threshold 1: CAGR {pc(g.cagr)} vs {pc(b.cagr)} base, Sharpe {g.sharpe:.2f} vs {b.sharpe:.2f}, turnover {g.annual_turnover:.2f}× vs {b.annual_turnover:.2f}×. The gain is not monotonic in the threshold (11.22% at 1.5, 10.50% at 2), and the zero-alpha control still earns {pc(rc.cagr)}.',602,338,332,100,10,align='justify',auto=True)
+    d.box(590,330,352,112,PANEL);d.box(590,330,4,112,LIGHT[AMBER]);d.text(f'<b><font color="#b8860b">Honest reading.</font></b> At threshold 1: CAGR {pc(g.cagr)} vs {pc(b.cagr)} base, Sharpe {g.sharpe:.2f} vs {b.sharpe:.2f}, turnover {g.annual_turnover:.2f}× vs {b.annual_turnover:.2f}×. The gain is not monotonic in the threshold (11.22% at 1.5, 10.50% at 2), and the zero-alpha control still earns {pc(rc.cagr)}.',602,338,332,100,10,align='justify',auto=True)
     d.box(14,450,928,56,PANEL);d.text('<b>Conclusion:</b> Gating systematically reduces turnover (8.03× → 6.42× across thresholds). The return improvement is suggestive but of the order of single-history noise, so the gated policy is a hypothesis for a sealed forward test, not a proven result.',26,458,904,42,10.5,align='justify',auto=True)
     # 13 risk & inference -----------------------------------------------------
     d.new('Risk Mandate and Statistical Inference',notes='Ex ante vs realized; CIs.')
@@ -270,7 +273,7 @@ def deck():
     d.new('The Neural Alpha Research Terminal (Streamlit)',notes='Six workspaces.')
     ws=[('Overview','Verdict, KPI tiles, wealth paths, drawdowns, return–risk map, calendar heatmap.'),('Allocation Desk','Date + mandate in → proposed trades, fees, sector caps, variance contribution, stress losses, objective waterfall, JSON certificate.'),('Conviction Lab','Live alpha-hurdle map with κ and cost sliders, conviction audit, gated policy, restraint frontier.'),('Mathematics','Every equation with its purpose and a definition of every symbol, in six tabs.'),('Models & Architecture','Eight-stage pipeline inspector linked to source files; OOS accuracy, reliability, coverage, training lineage.'),('Evidence & Risk','Experiments, bootstrap intervals, κ and threshold sweeps, cost stress, correlation, downloads.')]
     for i,(h,t) in enumerate(ws):
-        x=18+(i%3)*311;y=58+(i//3)*120;d.box(x,y,300,110,BLUE2);d.box(x,y,300,4,RULE);d.text(f'<b>{h}</b>',x+10,y+12,280,18,12.5,color=NAVY);d.text(t,x+10,y+36,280,68,10.5,auto=True)
+        x=18+(i%3)*311;y=58+(i//3)*120;d.box(x,y,300,110,BLUE2);d.box(x,y,300,4,LIGHT[RULE]);d.text(f'<b>{h}</b>',x+10,y+12,280,18,12.5,color=NAVY);d.text(t,x+10,y+36,280,68,10.5,auto=True)
     d.box(18,302,456,204,PANEL);d.heading('Decision certificate',30,310,430)
     d.text('Every proposal exports a dated JSON record: return date, information cutoff, proxy-fill date, NAV, mandate (volatility, caps, κ, cost), solver slack, iterations, objective improvement over a feasible anchor, and every position with its trade and fee. Status is fixed to <i>hypothetical historical proposal</i>.',30,332,432,168,10.5,align='justify',auto=True)
     d.box(486,302,456,204,PANEL);d.heading('Industry relevance',498,310,430)
@@ -284,7 +287,7 @@ def deck():
     # 16 conclusion -------------------------------------------------------------------
     d.new('Conclusions',notes='Three takeaways.')
     for i,(h,t,c) in enumerate([('1 · Restraint works',f'Uncertainty-aware optimization cuts turnover by 37.7% (κ 0→1) and the worst drawdown by 2.4 pp at negligible CAGR cost. From κ = 0 to 2 turnover falls monotonically from 9.32× to 1.55×.',GREEN),('2 · Magnitude misleads',f'Forecasts that clear their alpha hurdle were less reliable, not more (high − low {ev["hi_minus_lo_mean_21d"]:+.2%}, CI [{lo:+.2%}, {hi:+.2%}]). Desks that scale positions by forecast size should be cautious.',RED),('3 · Alpha unproven, tool useful',f'The neural policy does not beat the zero-alpha control (CI [{blo:+.1%}, {bhi:+.1%}]). The gated policy ({pc(g.cagr)}) is promising but non-monotone. The terminal makes every decision inspectable.',RULE)]):
-        x=18+i*311;d.box(x,58,300,250,PANEL);d.box(x,58,300,5,c);d.text(f'<b>{h}</b>',x+12,72,276,20,14,color=c);d.text(t,x+12,100,276,200,11.5,auto=True,align='justify')
+        x=18+i*311;d.box(x,58,300,250,PANEL);d.box(x,58,300,5,LIGHT[c]);d.text(f'<b>{h}</b>',x+12,72,276,20,14,color=c);d.text(t,x+12,100,276,200,11.5,auto=True,align='justify')
     d.box(18,320,924,186,BLUE2);d.heading('Contribution in one paragraph',30,328,900,NAVY,13)
     d.text('A causal forecast-to-decision engine that charges neural forecasts for their uncertainty and trading cost, a new alpha-hurdle diagnostic derived from the optimizer’s own optimality condition, an empirical audit showing forecast magnitude to be overconfident, a conviction-gated policy offered as a testable hypothesis, and a six-workspace analyst terminal whose every proposal is reproducible from dated inputs. Robust optimization, LSTMs and attention are established; the integration, the hurdle audit and the honest decomposition are the work of this project.',30,352,900,146,12,align='justify',auto=True)
     # 17 references ---------------------------------------------------------------------

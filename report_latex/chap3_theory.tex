@@ -18,7 +18,7 @@ with 24 hidden states; the final state is projected to 11 forecasts \cite{hochre
 
 \section{Risk and Uncertainty Inputs}
 \begin{equation}\hat\Sigma_t=252\,(0.7\,S_t+0.3\,\mathrm{diag}(S_t)),\qquad q_{i,t}=\sqrt{252}\;\mathrm{sd}\big(r_{i,s}-\hat\mu^{\mathrm{daily}}_{i,s}\big)_{s\in[t-252,\,t-2]}.\end{equation}
-Before sixty matured residuals exist, asset volatility replaces $q$. The reference is $b=0.9\,\mathrm{diag}(\hat\Sigma)^{-1/2}/\mathbf 1^\top\mathrm{diag}(\hat\Sigma)^{-1/2}$.
+Before sixty matured residuals exist, asset volatility replaces $q$. The reference holds 90\% of NAV in inverse-volatility weights, $b_i=0.9\,\hat\Sigma_{ii}^{-1/2}/\sum_j\hat\Sigma_{jj}^{-1/2}$.
 
 \section{The Allocation Problem}
 \begin{formulabox}[Robust reference-relative allocation]
@@ -34,7 +34,7 @@ The objective is convex: a positive-definite quadratic, linear terms and $\ell_1
 If $\mu\in\mathcal U=\{\hat\mu+\delta:|\delta_i|\le\kappa q_i\}$ and $a=w-b$, then
 \begin{equation}\min_{\mu\in\mathcal U}\mu^\top a=\hat\mu^\top a-\kappa\sum_i q_i|a_i|.\end{equation}
 \end{definitionbox}
-\emph{Proof.} The problem separates by asset; $\min_{|\delta_i|\le\kappa q_i}\delta_ia_i=-\kappa q_i|a_i|$, attained at $\delta_i=-\kappa q_i\,\mathrm{sign}(a_i)$. $\square$
+\emph{Proof.} Separate by asset: $\min_{|\delta_i|\le\kappa q_i}\delta_ia_i=-\kappa q_i|a_i|$, attained at $\delta_i=-\kappa q_i\,\mathrm{sign}(a_i)$. $\square$
 
 Maximizing the worst-case reward is therefore exactly the uncertainty term of the objective \cite{bental1998,goldfarb2003}. Larger $\kappa$ makes every active deviation more expensive and pulls the solution toward the reference.
 
@@ -50,9 +50,9 @@ The \emph{alpha hurdle} $h_i=12c+\kappa q_i$ is the smallest net marginal benefi
 Because CR ignores the risk and tracking contributions to $g_i$ and the case $b_i\neq w_i^-$, it is a heuristic. That is precisely why Chapter~\ref{ch:conviction} tests it empirically instead of assuming it.
 
 \section{Accounting and Performance Statistics}
-\begin{equation}r^n_t=w_t^\top R_t-c\,\|w_t-w_t^-\|_1\mathbb 1[\text{review}_t],\qquad w^-_{t+1}=\frac{w_t\odot(1+R_t)}{1+r^n_t}.\end{equation}
+\begin{equation}r^n_t=w_t^\top R_t-c\,\|w_t-w_t^-\|_1\mathbf 1[\text{review}_t],\qquad w^-_{t+1}=\frac{w_t\odot(1+R_t)}{1+r^n_t}.\end{equation}
 Cash earns zero; the 2\% budget reserve funds fees, and the code asserts $\mathbf1^\top w+\text{cost}\le1$.
-\begin{equation}\mathrm{CAGR}=\Big(\prod_t(1+r^n_t)\Big)^{252/T}-1,\quad \sigma=\sqrt{252}\,\mathrm{sd}(r^n),\quad \mathrm{SR}=\frac{252\,\overline{r^n}}{\sigma},\quad \mathrm{MDD}=\min_t\Big(\frac{N_t}{\max_{s\le t}N_s}-1\Big).\end{equation}
+\begin{equation}\mathrm{CAGR}=\Big(\prod_t(1+r^n_t)\Big)^{252/T}\!\!-1,\;\; \sigma=\sqrt{252}\,\mathrm{sd}(r^n),\;\; \mathrm{SR}=\frac{252\,\overline{r^n}}{\sigma},\;\; \mathrm{MDD}=\min_t\Big(\frac{N_t}{\max_{s\le t}N_s}-1\Big).\end{equation}
 
-\section{Block Bootstrap}
-For policies $A,B$ let $d_t=r^A_t-r^B_t$. Resample $\lceil T/B\rceil$ blocks of $B$ consecutive sessions, truncate to $T$ and record $252\,\bar d$; repeat 2,000 times and take the 2.5\% and 97.5\% quantiles \cite{kunsch1989}. $B=21$ for policy comparisons; $B=63$ for the conviction audit, whose 21-session forward windows overlap.
+\enlargethispage{\baselineskip}\section{Block Bootstrap}
+For policies $A,B$ let $d_t=r^A_t-r^B_t$. Resample $\lceil T/B\rceil$ blocks of $B$ consecutive sessions, truncate to $T$ and record $252\,\bar d$; repeat 2,000 times and take the 2.5\% and 97.5\% quantiles \cite{kunsch1989}. $B=21$ for policy comparisons and $63$ for the conviction audit, whose forward windows overlap.
