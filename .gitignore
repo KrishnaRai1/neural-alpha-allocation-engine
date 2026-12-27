@@ -20,7 +20,6 @@ report_latex/*.toc
 report_latex/main.pdf
 
 # Local-only files
-.claude/
 pass.txt
 erp html.txt
 quant proj.txt
