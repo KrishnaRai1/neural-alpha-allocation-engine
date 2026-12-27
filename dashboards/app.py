@@ -59,11 +59,14 @@ def tiles_for(m,label):
 if page=='Overview':
     S=summary[summary.period=='Full OOS'].set_index('strategy');g,b,rc=S.loc['Conviction-gated'],S.loc['Robust allocation'],S.loc['Risk-only control']
     st.markdown(T.hero('BTP II · Neural Alpha Allocation Engine','When is a forecast worth trading?','Causal neural forecasts feed a robust, cost-aware optimizer under asset, sector and volatility limits. Every forecast must clear an alpha hurdle before it can move the book, and every result is compared with a matched control.'),unsafe_allow_html=True)
+    if LK.available():
+        q=LK.data();gd,late,avg=q.ev['profit']['guarded']['full'],q.ev['profit']['guarded']['holdout'],q.S.mean_cagr
+        st.markdown(T.head('Average of 21 start days','net return a year, 2014–2025, after costs'),unsafe_allow_html=True)
+        st.markdown(T.tiles([('Profit engine · new',f"{gd['cagr']:.2%}",f"{(gd['cagr']-gd['equal_cagr'])*100:+.1f} points vs equal split",T.SERIES[2]),('Equal split',f"{gd['equal_cagr']:.2%}",'same money in all 11 stocks',T.SERIES[3]),('Risk-only control',f"{avg['control']:.2%}",'no predictions used',T.SERIES[1]),('Robust base',f"{avg['k05']:.2%}",f"{q.S.start1_cagr['k05']:.2%} in the single test",T.SERIES[0])]),unsafe_allow_html=True)
+        st.markdown(T.callout('info',f"<b>Read this with the profit number.</b> The profit engine took more risk (worst fall {gd['drawdown']:.1%} against {gd['equal_drawdown']:.1%} for equal split), and in 2022–2025 it earned {late['cagr']:.2%} a year against {late['equal_cagr']:.2%}. Its extra profit is not proven. Open <b>Luck &amp; Profit</b> in the menu for the details."),unsafe_allow_html=True)
+        st.markdown(T.head('Single test, one start day','the first published results'),unsafe_allow_html=True)
     st.markdown(T.tiles([('Conviction-gated CAGR',f'{g.cagr:.2%}',f'{g.cagr-b.cagr:+.2%} vs robust base',T.SERIES[2]),('Robust base CAGR',f'{b.cagr:.2%}',f'turnover {b.annual_turnover:.1f}× NAV',T.SERIES[0]),('Risk-only control',f'{rc.cagr:.2%}','same optimizer, zero alpha',T.SERIES[1]),('Turnover cut κ 0→1','37.7%','9.32× → 5.81× NAV',T.SERIES[3])]),unsafe_allow_html=True)
     st.markdown(T.callout('warn','<b>Verdict.</b> Uncertainty restraint reliably cuts trading. Larger forecasts were <i>not</i> more reliable, so gating weak ideas helps a little; but the matched risk-only control still has the highest CAGR and neural alpha is not proven.'),unsafe_allow_html=True)
-    if LK.available():
-        q=LK.data();gd,eq=q.ev['profit']['guarded']['full'],q.S
-        st.markdown(T.callout('info',f"<b>New: luck check and profit engine.</b> The numbers above come from one start day. Averaged over all 21 start days, the robust base earns {eq.mean_cagr['k05']:.2%}, the risk-only control {eq.mean_cagr['control']:.2%}, an equal split {gd['equal_cagr']:.2%} and the new profit engine {gd['cagr']:.2%} a year, with deeper falls and not yet proven. Open <b>Luck &amp; Profit</b> in the menu."),unsafe_allow_html=True)
     st.markdown(T.head('Capital growth after costs',f'{period} · selected: {selected}'),unsafe_allow_html=True)
     compare=st.multiselect('Compare portfolios',strategies,default=list(dict.fromkeys([selected,'Robust allocation','Risk-only control','Equal weight'])))or[selected]
     nav=(1+pivot[compare]).cumprod();chart(px.line(nav,labels={'value':'Growth of $1','date':'','variable':''}),430)

@@ -13,6 +13,9 @@ def test_workspace_renders(page):
     assert app.sidebar.radio[0].options and len(app.sidebar.radio[0].options) == len(PAGES)
     app.sidebar.radio[0].set_value(page).run()
     assert not app.exception
+    if page == 'Overview':
+        text = ' '.join(m.value for m in app.markdown)
+        assert all(v in text for v in ('19.81%', '17.15%', '11.51%', '8.98%', '10.98%', '10.57%', '11.40%', '37.7%'))
     if page == 'Luck':
         assert '21 parallel portfolios' in [t.label for t in app.tabs]
         box = next(b for b in app.selectbox if b.label == 'Portfolio' and b.value == 'k05')
